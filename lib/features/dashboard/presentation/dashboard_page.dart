@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -37,28 +38,28 @@ class DashboardPage extends StatelessWidget {
               crossAxisSpacing: 16,
               mainAxisSpacing: 16,
               children: [
-                _buildCard(
+                _buildGlassmorphicCard(
                   context,
                   'Energy Telemetry',
                   'Tariff Tiers 1–7 Tracking',
                   Icons.electric_meter_outlined,
                   AppTheme.darkGreen,
                 ),
-                _buildCard(
+                _buildGlassmorphicCard(
                   context,
                   'Whistleblowing',
-                  'Encrypted Complaint Intake',
+                  'Incident Reporting',
                   Icons.report_problem_outlined,
                   AppTheme.midnightGreen,
                 ),
-                _buildCard(
+                _buildGlassmorphicCard(
                   context,
                   'Ethics & Gamification',
                   'Courses & Badges',
                   Icons.school_outlined,
                   AppTheme.mossGreen,
                 ),
-                _buildCard(
+                _buildGlassmorphicCard(
                   context,
                   'System Alerts',
                   'Grid & Usage Notifications',
@@ -73,25 +74,16 @@ class DashboardPage extends StatelessWidget {
     );
   }
 
-  Widget _buildCard(
+  Widget _buildGlassmorphicCard(
     BuildContext context,
     String title,
     String subtitle,
     IconData icon,
     Color accentColor,
   ) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.darkGreen.withOpacity(0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
+    return _buildGlassmorphismContainer(
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -116,7 +108,7 @@ class DashboardPage extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: accentColor.withOpacity(0.12),
+                    color: accentColor.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(icon, size: 36, color: accentColor),
@@ -128,7 +120,7 @@ class DashboardPage extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: accentColor,
+                    color: isDarkMode ? Colors.white : accentColor,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -137,12 +129,50 @@ class DashboardPage extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 11,
-                    color: AppTheme.midnightGreen,
+                    color: isDarkMode ? Colors.white70 : AppTheme.midnightGreen,
                   ),
                 ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlassmorphismContainer({required Widget child}) {
+    final bool isDarkMode = Theme.of(child.context).brightness == Brightness.dark;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(
+          sigmaX: isDarkMode ? 10 : 5,
+          sigmaY: isDarkMode ? 10 : 5,
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isDarkMode
+                  ? [
+                      Colors.black.withValues(alpha: 0.3),
+                      Colors.black.withValues(alpha: 0.1),
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: 0.7),
+                      Colors.white.withValues(alpha: 0.4),
+                    ],
+            ),
+            border: Border.all(
+              color: isDarkMode
+                  ? Colors.white.withValues(alpha: 0.2)
+                  : Colors.black.withValues(alpha: 0.1),
+              width: 1.5,
+            ),
+          ),
+          child: child,
         ),
       ),
     );

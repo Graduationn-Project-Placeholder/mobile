@@ -7,24 +7,40 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:nextwatt_gov/main.dart';
+import 'package:smartgov_mobile/main.dart';
+import 'package:smartgov_mobile/features/telemetry/presentation/telemetry_page.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('app opens on the telemetry dashboard',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: SmartGovApp()));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.byType(TelemetryPage), findsOneWidget);
+    expect(find.byIcon(Icons.show_chart), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('report form validates fields and discloses unavailable delivery',
+      (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: SmartGovApp()));
+    await tester.tap(find.byIcon(Icons.shield_outlined));
+    await tester.pumpAndSettle();
+
+    final prepareButton = find.byType(ElevatedButton);
+    await tester.tap(prepareButton);
+    await tester.pumpAndSettle();
+    expect(find.text('يرجى إدخال نوع المخالفة'), findsOneWidget);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'مخالفة إدارية');
+    await tester.enterText(fields.at(1), 'تفاصيل البلاغ');
+    await tester.ensureVisible(prepareButton);
+    await tester.tap(prepareButton);
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.textContaining('غير متصلة بعد'), findsOneWidget);
   });
 }
