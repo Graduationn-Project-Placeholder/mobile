@@ -1,6 +1,10 @@
 {
   "@@locale": "ar",
   "appName": "إيكو وات",
+  "mascotStateNormal": "شخصية إيكو وات: مستقرة",
+  "mascotStateDoingWell": "شخصية إيكو وات: أداؤها جيد",
+  "mascotStateUsingTooMuch": "شخصية إيكو وات: استهلاك الطاقة مرتفع",
+  "mascotStateDead": "شخصية إيكو وات: لا توجد قراءة حديثة",
   "tagline": "منصة الحوكمة الرقمية الذكية",
   "login": "تسجيل الدخول",
   "signUp": "إنشاء حساب",

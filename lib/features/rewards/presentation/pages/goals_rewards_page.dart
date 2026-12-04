@@ -5,6 +5,8 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
 import '../../../../core/utils/localized_labels.dart';
+import '../../../../core/utils/mascot_state.dart';
+import '../../../../shared/widgets/mascot_view.dart';
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 
 class GoalsAndRewardsPage extends ConsumerStatefulWidget {
@@ -72,11 +74,30 @@ class _GoalsAndRewardsPageState extends ConsumerState<GoalsAndRewardsPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l10n.monthlyHomeTarget,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600)),
+                          Row(
+                            children: [
+                              SizedBox(
+                                width: 76,
+                                child: MascotView(
+                                  state: homeId != null &&
+                                          _goalKwh! > 0 &&
+                                          currentKwh <= _goalKwh!
+                                      ? MascotState.doingWell
+                                      : MascotState.normal,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  l10n.monthlyHomeTarget,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: 8),
                           Text(l10n.energyUsedThisCycle(
                             AppFormatters.numberWithUnit(

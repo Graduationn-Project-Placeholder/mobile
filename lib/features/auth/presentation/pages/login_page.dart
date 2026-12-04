@@ -7,6 +7,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/utils/localized_labels.dart';
 import '../../../../core/widgets/loading_overlay.dart';
+import '../../../../shared/widgets/mascot_view.dart';
+import '../../../../core/utils/mascot_state.dart';
 import '../providers/auth_provider.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -54,7 +56,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
                   child: Form(
@@ -62,12 +65,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Icon(Icons.bolt, size: 56, color: AppColors.teal),
+                        const SizedBox(
+                          width: 104,
+                          child: MascotView(state: MascotState.normal),
+                        ),
                         const SizedBox(height: 12),
                         Text(
                           AppConfig.appName,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineMedium
+                              ?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.navy,
                               ),
@@ -76,9 +85,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         Text(
                           l10n.tagline,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textSecondaryLight,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: AppColors.textSecondaryLight,
+                                  ),
                         ),
                         const SizedBox(height: 40),
                         TextFormField(
@@ -103,12 +113,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             prefixIcon: const Icon(Icons.lock_outline),
                             suffixIcon: IconButton(
                               icon: Icon(
-                                _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                _obscure
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
                               ),
-                              onPressed: () => setState(() => _obscure = !_obscure),
+                              onPressed: () =>
+                                  setState(() => _obscure = !_obscure),
                             ),
                           ),
-                          validator: (value) => Validators.password(value, l10n),
+                          validator: (value) =>
+                              Validators.password(value, l10n),
                         ),
                         Align(
                           alignment: Alignment.centerRight,
@@ -127,7 +141,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             ),
                             child: Text(
                               error,
-                              style: const TextStyle(color: AppColors.error, fontSize: 13),
+                              style: const TextStyle(
+                                  color: AppColors.error, fontSize: 13),
                             ),
                           ),
                         ],

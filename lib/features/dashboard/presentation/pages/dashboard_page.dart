@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -10,19 +12,81 @@ import '../../../../core/widgets/sample_data_badge.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
+import '../../../../core/utils/mascot_state.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/profile_action.dart';
 import '../../../../core/utils/localized_labels.dart';
+import '../../../../shared/widgets/mascot_view.dart';
 import '../../../../shared/services/demo_data_service.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../shared/models/telemetry_reading.dart';
 import '../../../../shared/models/recommendation.dart';
 
-class DashboardPage extends ConsumerWidget {
+class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends ConsumerState<DashboardPage> {
+  late List<TelemetryReading> _sampleWeekReadings;
+  late Future<List<TelemetryReading>> _weekReadingsFuture;
+  late final Timer _refreshTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (DataSourceConfig.telemetry == DataSource.sample) {
+      _sampleWeekReadings =
+          DemoDataService.generateReadings(userId: 'demo', hours: 168);
+      _weekReadingsFuture = Future.value(_sampleWeekReadings);
+    } else {
+      _sampleWeekReadings = const [];
+      _weekReadingsFuture = _loadWeekReadings();
+    }
+    _refreshTimer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => _refreshWeekReadings(),
+    );
+  }
+
+  void _refreshWeekReadings() {
+    if (!mounted) return;
+    setState(() {
+      if (DataSourceConfig.telemetry == DataSource.sample) {
+        _sampleWeekReadings =
+            DemoDataService.generateReadings(userId: 'demo', hours: 168);
+        _weekReadingsFuture = Future.value(_sampleWeekReadings);
+      } else {
+        _weekReadingsFuture = _loadWeekReadings();
+      }
+    });
+  }
+
+  Future<List<TelemetryReading>> _loadWeekReadings() async {
+    if (DataSourceConfig.telemetry != DataSource.live) return const [];
+    final repository = ref.read(ecoWattRepositoryProvider);
+    final homes = await repository.fetchMyHomes();
+    if (homes.isEmpty) return const [];
+
+    final readings = await repository.fetchHistoryReadings(
+      homeId: homes.first['id'] as String,
+      window: const Duration(days: 7),
+    );
+    readings.sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
+    return readings;
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ref = this.ref;
     final l10n = AppLocalizations.of(context)!;
     final profile = ref.watch(authStateProvider).valueOrNull;
     final userId = profile?.id ?? 'demo';
@@ -41,6 +105,83 @@ class DashboardPage extends ConsumerWidget {
 
     final _repo = ref.watch(ecoWattRepositoryProvider);
     final _complaintsRepo = ref.watch(complaintsRepositoryProvider);
+    final dashboardHeader = FutureBuilder<List<TelemetryReading>>(
+      future: _weekReadingsFuture,
+      initialData: _sampleWeekReadings,
+      builder: (context, weekSnapshot) {
+        final weekReadings = weekSnapshot.data ?? const <TelemetryReading>[];
+        final powerValues = weekReadings
+            .map((reading) => reading.powerWatts)
+            .whereType<double>()
+            .toList();
+        final averageWatts = powerValues.isEmpty
+            ? null
+            : powerValues.reduce((a, b) => a + b) / powerValues.length;
+        final latestWeekReading =
+            weekReadings.isEmpty ? null : weekReadings.last;
+        final mascotState =
+            mascotStateForReading(latestWeekReading, averageWatts);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SizedBox(
+                  width: 76,
+                  child: MascotView(state: mascotState),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.welcomeUser(
+                          profileName == null
+                              ? l10n.resident
+                              : AppConfig.isDemoMode
+                                  ? l10n.localizedDemoName(profileName)
+                                  : profileName,
+                        ),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.lastUpdatedAt(
+                          latestWeekReading != null
+                              ? AppFormatters.date(
+                                  context,
+                                  latestWeekReading.measuredAt,
+                                  style: AppDateStyle.dateTime,
+                                )
+                              : '—',
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: AppColors.textSecondaryLight,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (weekSnapshot.hasError)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  l10n.localizedErrorMessage(weekSnapshot.error.toString()),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.error,
+                      ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.dashboard),
@@ -59,14 +200,24 @@ class DashboardPage extends ConsumerWidget {
         ],
       ),
       body: readings.isEmpty
-          ? EmptyState(
-              icon: Icons.sensors_off,
-              title: telemetrySource == DataSource.unavailable
-                  ? l10n.telemetryUnavailable
-                  : l10n.noTelemetryData,
-              subtitle: telemetrySource == DataSource.sample
-                  ? l10n.sampleGeneratorEmpty
-                  : l10n.connectDeviceForTelemetry,
+          ? Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: dashboardHeader,
+                ),
+                Expanded(
+                  child: EmptyState(
+                    icon: Icons.sensors_off,
+                    title: telemetrySource == DataSource.unavailable
+                        ? l10n.telemetryUnavailable
+                        : l10n.noTelemetryData,
+                    subtitle: telemetrySource == DataSource.sample
+                        ? l10n.sampleGeneratorEmpty
+                        : l10n.connectDeviceForTelemetry,
+                  ),
+                ),
+              ],
             )
           : RefreshIndicator(
               onRefresh: () async {},
@@ -76,33 +227,7 @@ class DashboardPage extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l10n.welcomeUser(
-                        profileName == null
-                            ? l10n.resident
-                            : AppConfig.isDemoMode
-                                ? l10n.localizedDemoName(profileName)
-                                : profileName,
-                      ),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.lastUpdatedAt(
-                        latest != null
-                            ? AppFormatters.date(
-                                context,
-                                latest.measuredAt,
-                                style: AppDateStyle.dateTime,
-                              )
-                            : '—',
-                      ),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondaryLight,
-                          ),
-                    ),
+                    dashboardHeader,
                     const SizedBox(height: 20),
                     // KPI cards
                     LayoutBuilder(

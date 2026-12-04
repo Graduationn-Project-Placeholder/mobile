@@ -12,6 +12,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'EcoWatt';
 
   @override
+  String get mascotStateNormal => 'EcoWatt mascot: steady';
+
+  @override
+  String get mascotStateDoingWell => 'EcoWatt mascot: doing well';
+
+  @override
+  String get mascotStateUsingTooMuch => 'EcoWatt mascot: high energy use';
+
+  @override
+  String get mascotStateDead => 'EcoWatt mascot: no recent reading';
+
+  @override
   String get tagline => 'Smart Digital Governance Platform';
 
   @override

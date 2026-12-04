@@ -104,6 +104,30 @@ abstract class AppLocalizations {
   /// **'EcoWatt'**
   String get appName;
 
+  /// No description provided for @mascotStateNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'EcoWatt mascot: steady'**
+  String get mascotStateNormal;
+
+  /// No description provided for @mascotStateDoingWell.
+  ///
+  /// In en, this message translates to:
+  /// **'EcoWatt mascot: doing well'**
+  String get mascotStateDoingWell;
+
+  /// No description provided for @mascotStateUsingTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'EcoWatt mascot: high energy use'**
+  String get mascotStateUsingTooMuch;
+
+  /// No description provided for @mascotStateDead.
+  ///
+  /// In en, this message translates to:
+  /// **'EcoWatt mascot: no recent reading'**
+  String get mascotStateDead;
+
   /// No description provided for @tagline.
   ///
   /// In en, this message translates to:

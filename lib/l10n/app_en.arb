@@ -1,6 +1,10 @@
 {
   "@@locale": "en",
   "appName": "EcoWatt",
+  "mascotStateNormal": "EcoWatt mascot: steady",
+  "mascotStateDoingWell": "EcoWatt mascot: doing well",
+  "mascotStateUsingTooMuch": "EcoWatt mascot: high energy use",
+  "mascotStateDead": "EcoWatt mascot: no recent reading",
   "tagline": "Smart Digital Governance Platform",
   "login": "Log in",
   "signUp": "Sign up",

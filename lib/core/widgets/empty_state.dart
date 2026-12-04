@@ -6,6 +6,7 @@ class EmptyState extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Widget? action;
+  final Widget? illustration;
 
   const EmptyState({
     super.key,
@@ -13,6 +14,7 @@ class EmptyState extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.action,
+    this.illustration,
   });
 
   @override
@@ -24,11 +26,15 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 56,
-              color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
-            ),
+            if (illustration != null)
+              illustration!
+            else
+              Icon(
+                icon,
+                size: 56,
+                color:
+                    isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+              ),
             const SizedBox(height: 16),
             Text(
               title,

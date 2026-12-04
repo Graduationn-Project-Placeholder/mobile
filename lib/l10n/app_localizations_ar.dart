@@ -12,6 +12,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'إيكو وات';
 
   @override
+  String get mascotStateNormal => 'شخصية إيكو وات: مستقرة';
+
+  @override
+  String get mascotStateDoingWell => 'شخصية إيكو وات: أداؤها جيد';
+
+  @override
+  String get mascotStateUsingTooMuch => 'شخصية إيكو وات: استهلاك الطاقة مرتفع';
+
+  @override
+  String get mascotStateDead => 'شخصية إيكو وات: لا توجد قراءة حديثة';
+
+  @override
   String get tagline => 'منصة الحوكمة الرقمية الذكية';
 
   @override

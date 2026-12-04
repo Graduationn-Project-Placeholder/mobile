@@ -18,6 +18,7 @@ import 'package:go_router/go_router.dart';
 Widget _testApp({
   required Widget home,
   Locale locale = const Locale('en'),
+  bool disableAnimations = false,
 }) {
   return ProviderScope(
     child: MaterialApp(
@@ -29,6 +30,12 @@ Widget _testApp({
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          disableAnimations: disableAnimations,
+        ),
+        child: child!,
+      ),
       home: home,
     ),
   );
@@ -44,7 +51,9 @@ void main() {
 
   group('LoginPage', () {
     testWidgets('renders EcoWatt branding and form fields', (tester) async {
-      await tester.pumpWidget(_testApp(home: const LoginPage()));
+      await tester.pumpWidget(
+        _testApp(home: const LoginPage(), disableAnimations: true),
+      );
       // Allow auth restore future to complete
       await tester.pumpAndSettle();
 
@@ -55,9 +64,15 @@ void main() {
     });
 
     testWidgets('shows validation errors on empty submit', (tester) async {
-      await tester.pumpWidget(_testApp(home: const LoginPage()));
+      await tester.pumpWidget(
+        _testApp(home: const LoginPage(), disableAnimations: true),
+      );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(
+        find.widgetWithText(ElevatedButton, 'Log in'),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ElevatedButton, 'Log in'));
       await tester.pumpAndSettle();
 
