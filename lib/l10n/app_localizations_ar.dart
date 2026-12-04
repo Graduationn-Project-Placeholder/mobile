@@ -24,6 +24,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mascotStateDead => 'شخصية إيكو وات: لا توجد قراءة حديثة';
 
   @override
+  String get mascotBubbleNormal => 'كل شيء يبدو مستقرًا.';
+
+  @override
+  String get mascotBubbleDoingWell => 'استهلاكك أقل من المعتاد. رائع!';
+
+  @override
+  String get mascotBubbleUsingTooMuch => 'استهلاك الطاقة مرتفع الآن.';
+
+  @override
+  String get mascotBubbleDead => 'لا أستطيع رؤية العداد.';
+
+  @override
   String get tagline => 'منصة الحوكمة الرقمية الذكية';
 
   @override

@@ -128,6 +128,30 @@ abstract class AppLocalizations {
   /// **'EcoWatt mascot: no recent reading'**
   String get mascotStateDead;
 
+  /// No description provided for @mascotBubbleNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything looks steady.'**
+  String get mascotBubbleNormal;
+
+  /// No description provided for @mascotBubbleDoingWell.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re using less than usual. Nice!'**
+  String get mascotBubbleDoingWell;
+
+  /// No description provided for @mascotBubbleUsingTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'Power is running high right now.'**
+  String get mascotBubbleUsingTooMuch;
+
+  /// No description provided for @mascotBubbleDead.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t see your meter.'**
+  String get mascotBubbleDead;
+
   /// No description provided for @tagline.
   ///
   /// In en, this message translates to:

@@ -24,6 +24,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mascotStateDead => 'EcoWatt mascot: no recent reading';
 
   @override
+  String get mascotBubbleNormal => 'Everything looks steady.';
+
+  @override
+  String get mascotBubbleDoingWell => 'You\'re using less than usual. Nice!';
+
+  @override
+  String get mascotBubbleUsingTooMuch => 'Power is running high right now.';
+
+  @override
+  String get mascotBubbleDead => 'I can\'t see your meter.';
+
+  @override
   String get tagline => 'Smart Digital Governance Platform';
 
   @override

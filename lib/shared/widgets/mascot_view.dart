@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -7,8 +8,15 @@ import '../../core/utils/mascot_state.dart';
 
 class MascotView extends StatefulWidget {
   final MascotState state;
+  final bool interactive;
+  final bool showBubble;
 
-  const MascotView({super.key, required this.state});
+  const MascotView({
+    super.key,
+    required this.state,
+    this.interactive = false,
+    this.showBubble = false,
+  });
 
   @override
   State<MascotView> createState() => _MascotViewState();
@@ -18,12 +26,21 @@ class _MascotViewState extends State<MascotView> with TickerProviderStateMixin {
   static const _deadFlashDuration = Duration(milliseconds: 1600);
   static const _crossfadeDuration = Duration(milliseconds: 250);
   static const _squishDuration = Duration(milliseconds: 300);
+  static const _tapDuration = Duration(milliseconds: 500);
   static const _deadBoltFrames = [1.0, 0.15, 0.85, 0.2, 0.0];
 
   final _random = math.Random();
   late final AnimationController _motionController;
   late final AnimationController _squishController;
+  late final AnimationController _breathingController;
+  late final AnimationController _blinkController;
+  late final AnimationController _zoomController;
   late final Animation<double> _squish;
+  late final Animation<double> _zoomScale;
+  Timer? _blinkTimer;
+  Timer? _surpriseTimer;
+  bool _isWinking = false;
+  bool _isSurprised = false;
   bool _reduceMotion = false;
   bool _motionConfigured = false;
 
@@ -37,6 +54,19 @@ class _MascotViewState extends State<MascotView> with TickerProviderStateMixin {
       duration: _squishDuration,
       value: 1,
     );
+    _breathingController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3500),
+    );
+    _blinkController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 100),
+      value: 1,
+    )..addStatusListener(_onBlinkStatusChanged);
+    _zoomController = AnimationController(
+      vsync: this,
+      duration: _tapDuration,
+    );
     _squish = TweenSequence<double>([
       TweenSequenceItem(
         tween: Tween(begin: 0.94, end: 1.04),
@@ -49,6 +79,18 @@ class _MascotViewState extends State<MascotView> with TickerProviderStateMixin {
     ]).animate(
       CurvedAnimation(parent: _squishController, curve: Curves.easeInOut),
     );
+    _zoomScale = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween(begin: 1.0, end: 1.15)
+            .chain(CurveTween(curve: Curves.easeOut)),
+        weight: 2,
+      ),
+      TweenSequenceItem(
+        tween: Tween(begin: 1.15, end: 1.0)
+            .chain(CurveTween(curve: Curves.bounceOut)),
+        weight: 3,
+      ),
+    ]).animate(_zoomController);
   }
 
   @override
@@ -58,6 +100,7 @@ class _MascotViewState extends State<MascotView> with TickerProviderStateMixin {
     if (!_motionConfigured || reduceMotion != _reduceMotion) {
       _reduceMotion = reduceMotion;
       _configureMotion();
+      _configureInteractiveMotion();
     }
   }
 
@@ -67,6 +110,9 @@ class _MascotViewState extends State<MascotView> with TickerProviderStateMixin {
     if (oldWidget.state != widget.state) {
       if (!_reduceMotion) _squishController.forward(from: 0);
       _configureMotion();
+    }
+    if (oldWidget.interactive != widget.interactive) {
+      _configureInteractiveMotion();
     }
   }
 
@@ -118,6 +164,79 @@ class _MascotViewState extends State<MascotView> with TickerProviderStateMixin {
     }
   }
 
+  void _configureInteractiveMotion() {
+    _blinkTimer?.cancel();
+    _blinkTimer = null;
+    if (!widget.interactive || _reduceMotion) {
+      _breathingController
+        ..stop()
+        ..value = 0;
+      _blinkController
+        ..stop()
+        ..value = 1;
+      _zoomController
+        ..stop()
+        ..value = 0;
+      _surpriseTimer?.cancel();
+      _surpriseTimer = null;
+      _isSurprised = false;
+      _isWinking = false;
+      return;
+    }
+
+    _breathingController
+      ..duration = const Duration(milliseconds: 3500)
+      ..repeat(reverse: true);
+    _blinkController
+      ..stop()
+      ..value = 1;
+    _zoomController
+      ..stop()
+      ..value = 0;
+    _scheduleBlink();
+  }
+
+  void _scheduleBlink() {
+    _blinkTimer?.cancel();
+    if (!mounted || !widget.interactive || _reduceMotion) return;
+    _blinkTimer = Timer(
+      Duration(milliseconds: 3000 + _random.nextInt(3001)),
+      () {
+        _blinkTimer = null;
+        if (mounted && widget.interactive && !_reduceMotion) {
+          _blinkController.reverse(from: 1);
+        }
+      },
+    );
+  }
+
+  void _onBlinkStatusChanged(AnimationStatus status) {
+    if (!widget.interactive || _reduceMotion) return;
+    if (status == AnimationStatus.dismissed) {
+      _blinkController.forward();
+    } else if (status == AnimationStatus.completed) {
+      _scheduleBlink();
+    }
+  }
+
+  void _onTap() {
+    if (!widget.interactive) return;
+    _surpriseTimer?.cancel();
+    setState(() => _isSurprised = true);
+    if (!_reduceMotion) _zoomController.forward(from: 0);
+    _surpriseTimer = Timer(_tapDuration, () {
+      if (mounted) setState(() => _isSurprised = false);
+    });
+  }
+
+  void _onLongPressStart(LongPressStartDetails details) {
+    if (widget.interactive) setState(() => _isWinking = true);
+  }
+
+  void _onLongPressEnd(LongPressEndDetails details) {
+    if (widget.interactive) setState(() => _isWinking = false);
+  }
+
   double _deadBoltOpacity(double elapsedMilliseconds) {
     if (elapsedMilliseconds >= _deadFlashDuration.inMilliseconds) return 0;
     final position =
@@ -138,58 +257,151 @@ class _MascotViewState extends State<MascotView> with TickerProviderStateMixin {
     };
   }
 
+  String _bubbleMessage(AppLocalizations l10n) {
+    return switch (widget.state) {
+      MascotState.normal => l10n.mascotBubbleNormal,
+      MascotState.doingWell => l10n.mascotBubbleDoingWell,
+      MascotState.usingTooMuch => l10n.mascotBubbleUsingTooMuch,
+      MascotState.dead => l10n.mascotBubbleDead,
+    };
+  }
+
   @override
   void dispose() {
+    _blinkTimer?.cancel();
+    _surpriseTimer?.cancel();
     _motionController
       ..removeStatusListener(_onMotionStatusChanged)
       ..dispose();
     _squishController.dispose();
+    _breathingController.dispose();
+    _blinkController
+      ..removeStatusListener(_onBlinkStatusChanged)
+      ..dispose();
+    _zoomController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final bubbleMessage = _bubbleMessage(l10n);
     return Semantics(
       image: true,
-      label: _semanticLabel(l10n),
+      label: widget.showBubble
+          ? '${_semanticLabel(l10n)}. $bubbleMessage'
+          : _semanticLabel(l10n),
       child: RepaintBoundary(
         child: AspectRatio(
           aspectRatio: 1,
-          child: AnimatedBuilder(
-            animation: Listenable.merge([_motionController, _squishController]),
-            builder: (context, _) {
-              final cycleDuration =
-                  _motionController.duration?.inMilliseconds ?? 1;
-              final elapsed = _motionController.value * cycleDuration;
-              final boltOpacity =
-                  _reduceMotion ? 0.35 : _deadBoltOpacity(elapsed);
-              return Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.diagonal3Values(1, _squish.value, 1),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final showDetails = constraints.biggest.shortestSide >= 48;
-                    return AnimatedSwitcher(
-                      duration:
-                          _reduceMotion ? Duration.zero : _crossfadeDuration,
-                      transitionBuilder: (child, animation) =>
-                          FadeTransition(opacity: animation, child: child),
-                      child: CustomPaint(
-                        key: ValueKey(widget.state),
-                        painter: _MascotPainter(
-                          state: widget.state,
-                          frame: _motionController.value,
-                          deadBoltOpacity: boltOpacity,
-                          showDetails: showDetails,
-                        ),
-                        child: const SizedBox.expand(),
-                      ),
-                    );
-                  },
-                ),
-              );
-            },
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.interactive ? _onTap : null,
+            onLongPressStart: widget.interactive ? _onLongPressStart : null,
+            onLongPressEnd: widget.interactive ? _onLongPressEnd : null,
+            child: AnimatedBuilder(
+              animation: Listenable.merge([
+                _motionController,
+                _squishController,
+                _breathingController,
+                _blinkController,
+                _zoomController,
+              ]),
+              builder: (context, _) {
+                final cycleDuration =
+                    _motionController.duration?.inMilliseconds ?? 1;
+                final elapsed = _motionController.value * cycleDuration;
+                final boltOpacity =
+                    _reduceMotion ? 0.35 : _deadBoltOpacity(elapsed);
+                final animateLife = widget.interactive && !_reduceMotion;
+                final breathingScale =
+                    animateLife ? 1 + 0.03 * _breathingController.value : 1.0;
+                final zoomScale = animateLife ? _zoomScale.value : 1.0;
+                final eyeDriftX = animateLife
+                    ? math.sin(_breathingController.value * math.pi * 2) * 0.006
+                    : 0.0;
+                final blinkAmount =
+                    animateLife ? 1 - _blinkController.value : 0.0;
+                return Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.diagonal3Values(
+                    breathingScale * zoomScale,
+                    breathingScale * zoomScale * _squish.value,
+                    1,
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final showDetails =
+                          constraints.biggest.shortestSide >= 48;
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned.fill(
+                            child: AnimatedSwitcher(
+                              duration: _reduceMotion
+                                  ? Duration.zero
+                                  : _crossfadeDuration,
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              ),
+                              child: CustomPaint(
+                                key: ValueKey(widget.state),
+                                painter: _MascotPainter(
+                                  state: widget.state,
+                                  frame: _motionController.value,
+                                  deadBoltOpacity: boltOpacity,
+                                  showDetails: showDetails,
+                                  blinkAmount: blinkAmount,
+                                  eyeDriftX: eyeDriftX,
+                                  isWinking: _isWinking,
+                                  isSurprised: _isSurprised,
+                                  interactive: widget.interactive,
+                                ),
+                                child: const SizedBox.expand(),
+                              ),
+                            ),
+                          ),
+                          if (widget.showBubble)
+                            Positioned(
+                              top: -48,
+                              left: -12,
+                              right: -12,
+                              child: Material(
+                                color: Theme.of(context).colorScheme.surface,
+                                elevation: 3,
+                                shadowColor:
+                                    Colors.black.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(14),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  child: Text(
+                                    bubbleMessage,
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -217,12 +429,22 @@ class _MascotPainter extends CustomPainter {
   final double frame;
   final double deadBoltOpacity;
   final bool showDetails;
+  final double blinkAmount;
+  final double eyeDriftX;
+  final bool isWinking;
+  final bool isSurprised;
+  final bool interactive;
 
   const _MascotPainter({
     required this.state,
     required this.frame,
     required this.deadBoltOpacity,
     required this.showDetails,
+    required this.blinkAmount,
+    required this.eyeDriftX,
+    required this.isWinking,
+    required this.isSurprised,
+    required this.interactive,
   });
 
   @override
@@ -248,7 +470,16 @@ class _MascotPainter extends CustomPainter {
     _drawHair(canvas);
     _drawStrap(canvas);
     _drawOveralls(canvas);
-    if (showDetails) _drawFaceExpression(canvas);
+    if (showDetails) {
+      _drawFaceExpression(
+        canvas,
+        blinkAmount: blinkAmount,
+        eyeDriftX: eyeDriftX,
+        isWinking: isWinking,
+        isSurprised: isSurprised,
+        interactive: interactive,
+      );
+    }
     _drawLamp(canvas, glowColor);
 
     if (showDetails) {
@@ -359,18 +590,23 @@ class _MascotPainter extends CustomPainter {
       ..moveTo(0.17, 0.655)
       ..quadraticBezierTo(0.5, 0.735, 0.83, 0.655)
       ..lineTo(0.82, 0.79)
-      ..quadraticBezierTo(0.5, 0.885, 0.18, 0.79)
+      ..quadraticBezierTo(0.5, 0.85, 0.18, 0.79)
       ..close();
+    canvas.save();
+    canvas.clipPath(
+      Path()
+        ..addOval(
+          Rect.fromCircle(center: const Offset(0.5, 0.51), radius: 0.34),
+        ),
+    );
     canvas.drawPath(overallPath, Paint()..color = _overalls);
+    canvas.restore();
 
     final bib = RRect.fromRectAndRadius(
       const Rect.fromLTRB(0.375, 0.665, 0.625, 0.785),
       const Radius.circular(0.025),
     );
-    canvas.drawRRect(
-      bib,
-      Paint()..color = const Color(0xFF315D96),
-    );
+    canvas.drawRRect(bib, Paint()..color = _overalls);
 
     _drawBuckle(canvas, const Offset(0.365, 0.675));
     _drawBuckle(canvas, const Offset(0.635, 0.675));
@@ -465,7 +701,14 @@ class _MascotPainter extends CustomPainter {
     }
   }
 
-  void _drawFaceExpression(Canvas canvas) {
+  void _drawFaceExpression(
+    Canvas canvas, {
+    required double blinkAmount,
+    required double eyeDriftX,
+    required bool isWinking,
+    required bool isSurprised,
+    required bool interactive,
+  }) {
     canvas.drawOval(
       const Rect.fromLTRB(0.285, 0.565, 0.345, 0.59),
       Paint()..color = _blush.withValues(alpha: 0.7),
@@ -475,23 +718,79 @@ class _MascotPainter extends CustomPainter {
       Paint()..color = _blush.withValues(alpha: 0.7),
     );
 
-    final eyePaint = Paint()..color = _ink;
     final linePaint = Paint()
       ..color = _ink
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.007
       ..strokeCap = StrokeCap.round;
 
+    if (isSurprised) {
+      _drawOpenEye(
+        canvas,
+        0.39,
+        width: 0.06,
+        height: 0.07,
+        blinkAmount: 0,
+        eyeDriftX: eyeDriftX,
+      );
+      _drawOpenEye(
+        canvas,
+        0.61,
+        width: 0.06,
+        height: 0.07,
+        blinkAmount: 0,
+        eyeDriftX: eyeDriftX,
+      );
+      canvas.drawOval(
+        const Rect.fromLTRB(0.485, 0.56, 0.515, 0.598),
+        Paint()..color = _ink,
+      );
+      return;
+    }
+
+    if (isWinking) {
+      _drawOpenEye(
+        canvas,
+        0.39,
+        width: 0.05,
+        height: 0.06,
+        blinkAmount: 0,
+        eyeDriftX: eyeDriftX,
+      );
+      _drawClosedEye(canvas, linePaint, 0.61, happy: true);
+      _drawSmile(canvas, linePaint, happy: state != MascotState.dead);
+      return;
+    }
+
     switch (state) {
       case MascotState.normal:
-        canvas.drawOval(
-          const Rect.fromLTRB(0.375, 0.465, 0.408, 0.51),
-          eyePaint,
-        );
-        canvas.drawOval(
-          const Rect.fromLTRB(0.592, 0.465, 0.625, 0.51),
-          eyePaint,
-        );
+        if (interactive) {
+          _drawOpenEye(
+            canvas,
+            0.39,
+            width: 0.04,
+            height: 0.05,
+            blinkAmount: blinkAmount,
+            eyeDriftX: eyeDriftX,
+          );
+          _drawOpenEye(
+            canvas,
+            0.61,
+            width: 0.04,
+            height: 0.05,
+            blinkAmount: blinkAmount,
+            eyeDriftX: eyeDriftX,
+          );
+        } else {
+          canvas.drawOval(
+            const Rect.fromLTRB(0.375, 0.465, 0.408, 0.51),
+            Paint()..color = _ink,
+          );
+          canvas.drawOval(
+            const Rect.fromLTRB(0.592, 0.465, 0.625, 0.51),
+            Paint()..color = _ink,
+          );
+        }
         _drawSmile(canvas, linePaint, happy: true);
         break;
       case MascotState.doingWell:
@@ -500,21 +799,21 @@ class _MascotPainter extends CustomPainter {
         _drawSmile(canvas, linePaint, happy: true);
         break;
       case MascotState.usingTooMuch:
-        canvas.drawOval(
-          const Rect.fromLTRB(0.365, 0.455, 0.42, 0.515),
-          Paint()..color = _white,
+        _drawOpenEye(
+          canvas,
+          0.39,
+          width: 0.055,
+          height: 0.06,
+          blinkAmount: blinkAmount,
+          eyeDriftX: eyeDriftX,
         );
-        canvas.drawOval(
-          const Rect.fromLTRB(0.58, 0.455, 0.635, 0.515),
-          Paint()..color = _white,
-        );
-        canvas.drawOval(
-          const Rect.fromLTRB(0.385, 0.473, 0.408, 0.51),
-          eyePaint,
-        );
-        canvas.drawOval(
-          const Rect.fromLTRB(0.592, 0.473, 0.615, 0.51),
-          eyePaint,
+        _drawOpenEye(
+          canvas,
+          0.61,
+          width: 0.055,
+          height: 0.06,
+          blinkAmount: blinkAmount,
+          eyeDriftX: eyeDriftX,
         );
         canvas.drawLine(
           const Offset(0.36, 0.448),
@@ -528,7 +827,7 @@ class _MascotPainter extends CustomPainter {
         );
         canvas.drawOval(
           const Rect.fromLTRB(0.482, 0.56, 0.518, 0.598),
-          eyePaint,
+          Paint()..color = _ink,
         );
         break;
       case MascotState.dead:
@@ -537,6 +836,56 @@ class _MascotPainter extends CustomPainter {
         _drawSmile(canvas, linePaint, happy: false);
         break;
     }
+  }
+
+  void _drawOpenEye(
+    Canvas canvas,
+    double centerX, {
+    required double width,
+    required double height,
+    required double blinkAmount,
+    required double eyeDriftX,
+  }) {
+    if (blinkAmount >= 0.85) {
+      _drawClosedEye(
+        canvas,
+        Paint()
+          ..color = _ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.007
+          ..strokeCap = StrokeCap.round,
+        centerX,
+        happy: true,
+      );
+      return;
+    }
+
+    final openness = 1 - blinkAmount.clamp(0.0, 0.84).toDouble();
+    final eyeRect = Rect.fromCenter(
+      center: Offset(centerX, 0.488),
+      width: width,
+      height: height * openness,
+    );
+    canvas.drawOval(eyeRect, Paint()..color = _white);
+    canvas.drawOval(
+      eyeRect,
+      Paint()
+        ..color = _ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.004,
+    );
+    final pupilCenter = Offset(
+      centerX + eyeDriftX,
+      0.49,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: pupilCenter,
+        width: width * 0.42,
+        height: height * 0.58 * openness,
+      ),
+      Paint()..color = _ink,
+    );
   }
 
   void _drawClosedEye(
@@ -588,6 +937,11 @@ class _MascotPainter extends CustomPainter {
     return state != oldDelegate.state ||
         frame != oldDelegate.frame ||
         deadBoltOpacity != oldDelegate.deadBoltOpacity ||
-        showDetails != oldDelegate.showDetails;
+        showDetails != oldDelegate.showDetails ||
+        blinkAmount != oldDelegate.blinkAmount ||
+        eyeDriftX != oldDelegate.eyeDriftX ||
+        isWinking != oldDelegate.isWinking ||
+        isSurprised != oldDelegate.isSurprised ||
+        interactive != oldDelegate.interactive;
   }
 }

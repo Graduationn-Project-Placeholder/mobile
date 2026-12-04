@@ -123,56 +123,55 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             mascotStateForReading(latestWeekReading, averageWatts);
 
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Row(
-              children: [
-                SizedBox(
-                  width: 76,
-                  child: MascotView(state: mascotState),
+            Padding(
+              padding: const EdgeInsets.only(top: 52),
+              child: SizedBox(
+                width: 180,
+                child: MascotView(
+                  state: mascotState,
+                  interactive: true,
+                  showBubble: true,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.welcomeUser(
-                          profileName == null
-                              ? l10n.resident
-                              : AppConfig.isDemoMode
-                                  ? l10n.localizedDemoName(profileName)
-                                  : profileName,
-                        ),
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.lastUpdatedAt(
-                          latestWeekReading != null
-                              ? AppFormatters.date(
-                                  context,
-                                  latestWeekReading.measuredAt,
-                                  style: AppDateStyle.dateTime,
-                                )
-                              : '—',
-                        ),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondaryLight,
-                            ),
-                      ),
-                    ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.welcomeUser(
+                profileName == null
+                    ? l10n.resident
+                    : AppConfig.isDemoMode
+                        ? l10n.localizedDemoName(profileName)
+                        : profileName,
+              ),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
-                ),
-              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.lastUpdatedAt(
+                latestWeekReading != null
+                    ? AppFormatters.date(
+                        context,
+                        latestWeekReading.measuredAt,
+                        style: AppDateStyle.dateTime,
+                      )
+                    : '—',
+              ),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondaryLight,
+                  ),
             ),
             if (weekSnapshot.hasError)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   l10n.localizedErrorMessage(weekSnapshot.error.toString()),
+                  textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.error,
                       ),
@@ -257,7 +256,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                                   ? l10n.estimatedPowerFactor
                                   : l10n.measured,
                               icon: Icons.power,
-                              color: AppColors.navy,
+                              color: AppColors.teal,
                             ),
                             _KpiCard(
                               label: l10n.voltageLabel,

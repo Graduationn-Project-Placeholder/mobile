@@ -69,7 +69,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           width: 104,
                           child: MascotView(state: MascotState.normal),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 4),
                         Text(
                           AppConfig.appName,
                           textAlign: TextAlign.center,
@@ -78,7 +78,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               .headlineMedium
                               ?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.navy,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                         ),
                         const SizedBox(height: 4),
