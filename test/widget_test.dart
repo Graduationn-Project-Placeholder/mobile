@@ -1,46 +1,229 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:ecowatt/core/config/app_config.dart';
+import 'package:ecowatt/core/constants/app_constants.dart';
+import 'package:ecowatt/core/utils/validators.dart';
+import 'package:ecowatt/core/config/data_source.dart';
+import 'package:ecowatt/core/widgets/demo_mode_banner.dart';
+import 'package:ecowatt/core/widgets/sample_data_badge.dart';
+import 'package:ecowatt/features/auth/presentation/pages/login_page.dart';
+import 'package:ecowatt/features/complaints/presentation/pages/submit_complaint_page.dart';
+import 'package:ecowatt/shared/models/user_profile.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
+import 'package:go_router/go_router.dart';
 
-import 'package:smartgov_mobile/main.dart';
-import 'package:smartgov_mobile/features/telemetry/presentation/telemetry_page.dart';
+Widget _testApp({
+  required Widget home,
+  Locale locale = const Locale('en'),
+}) {
+  return ProviderScope(
+    child: MaterialApp(
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: home,
+    ),
+  );
+}
 
 void main() {
-  testWidgets('app opens on the telemetry dashboard',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: SmartGovApp()));
-
-    expect(find.byType(TelemetryPage), findsOneWidget);
-    expect(find.byIcon(Icons.show_chart), findsOneWidget);
+  group('Demo mode configuration', () {
+    test('isDemoMode is true when Supabase credentials are empty', () {
+      expect(AppConfig.hasSupabaseConfig, isFalse);
+      expect(AppConfig.isDemoMode, isTrue);
+    });
   });
 
-  testWidgets('report form validates fields and discloses unavailable delivery',
-      (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const ProviderScope(child: SmartGovApp()));
-    await tester.tap(find.byIcon(Icons.shield_outlined));
-    await tester.pumpAndSettle();
+  group('LoginPage', () {
+    testWidgets('renders EcoWatt branding and form fields', (tester) async {
+      await tester.pumpWidget(_testApp(home: const LoginPage()));
+      // Allow auth restore future to complete
+      await tester.pumpAndSettle();
 
-    final prepareButton = find.byType(ElevatedButton);
-    await tester.tap(prepareButton);
-    await tester.pumpAndSettle();
-    expect(find.text('يرجى إدخال نوع المخالفة'), findsOneWidget);
+      expect(find.text('EcoWatt'), findsOneWidget);
+      expect(find.widgetWithText(ElevatedButton, 'Log in'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNWidgets(2));
+      expect(find.textContaining('Demonstration mode'), findsOneWidget);
+    });
 
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'مخالفة إدارية');
-    await tester.enterText(fields.at(1), 'تفاصيل البلاغ');
-    await tester.ensureVisible(prepareButton);
-    await tester.tap(prepareButton);
-    await tester.pump();
+    testWidgets('shows validation errors on empty submit', (tester) async {
+      await tester.pumpWidget(_testApp(home: const LoginPage()));
+      await tester.pumpAndSettle();
 
-    expect(find.textContaining('غير متصلة بعد'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Log in'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Email is required'), findsOneWidget);
+      expect(find.text('Password is required'), findsOneWidget);
+    });
+  });
+
+  group('DemoModeBanner', () {
+    testWidgets('is visible when sample data is in use', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: DemoModeBanner()),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.textContaining('Demonstration mode'), findsOneWidget);
+      expect(find.textContaining('sample data'), findsOneWidget);
+    });
+  });
+
+  group('SampleDataBadge', () {
+    testWidgets('renders SAMPLE label for sample source', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: SampleDataBadge(source: DataSource.sample)),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('SAMPLE'), findsOneWidget);
+    });
+  });
+
+  group('SubmitComplaintPage validation', () {
+    testWidgets('requires category on submit', (tester) async {
+      await tester.pumpWidget(_testApp(home: const SubmitComplaintPage()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Submit complaint'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Please select a category'), findsOneWidget);
+    });
+
+    testWidgets('rejects short title and description', (tester) async {
+      await tester.pumpWidget(_testApp(home: const SubmitComplaintPage()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('billing').last);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextFormField).at(0), 'Hi');
+      await tester.enterText(find.byType(TextFormField).at(1), 'Too short');
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Submit complaint'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('at least 5 characters'), findsOneWidget);
+      expect(find.textContaining('at least 20 characters'), findsOneWidget);
+    });
+  });
+
+  group('Admin route protection', () {
+    testWidgets('resident is redirected away from /admin', (tester) async {
+      final resident = UserProfile(
+        id: 'res-1',
+        email: 'resident@test.com',
+        fullName: 'Resident',
+        role: AppConstants.roleResident,
+        createdAt: DateTime(2026, 1, 1),
+      );
+
+      final router = GoRouter(
+        initialLocation: '/admin',
+        redirect: (context, state) {
+          if (state.matchedLocation.startsWith('/admin') && !resident.isAdmin) {
+            return '/dashboard';
+          }
+          return null;
+        },
+        routes: [
+          GoRoute(
+            path: '/dashboard',
+            builder: (_, __) => const Scaffold(body: Text('DASHBOARD_OK')),
+          ),
+          GoRoute(
+            path: '/admin',
+            builder: (_, __) => const Scaffold(body: Text('ADMIN_SECRET')),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      expect(find.text('DASHBOARD_OK'), findsOneWidget);
+      expect(find.text('ADMIN_SECRET'), findsNothing);
+    });
+
+    testWidgets('admin can remain on /admin', (tester) async {
+      final admin = UserProfile(
+        id: 'adm-1',
+        email: 'admin@test.com',
+        fullName: 'Admin',
+        role: AppConstants.roleAdmin,
+        createdAt: DateTime(2026, 1, 1),
+      );
+
+      final router = GoRouter(
+        initialLocation: '/admin',
+        redirect: (context, state) {
+          if (state.matchedLocation.startsWith('/admin') && !admin.isAdmin) {
+            return '/dashboard';
+          }
+          return null;
+        },
+        routes: [
+          GoRoute(
+            path: '/dashboard',
+            builder: (_, __) => const Scaffold(body: Text('DASHBOARD_OK')),
+          ),
+          GoRoute(
+            path: '/admin',
+            builder: (_, __) => const Scaffold(body: Text('ADMIN_OK')),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ADMIN_OK'), findsOneWidget);
+    });
+  });
+
+  group('Arabic locale and RTL', () {
+    testWidgets('Arabic locale shows translated dashboard label and RTL',
+        (tester) async {
+      await tester.pumpWidget(
+        _testApp(
+          home: Builder(
+            builder: (context) {
+              final l10n = AppLocalizations.of(context);
+              return Scaffold(body: Text(l10n.dashboard));
+            },
+          ),
+          locale: const Locale('ar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('لوحة التحكم'), findsOneWidget);
+      final direction = Directionality.of(
+        tester.element(find.text('لوحة التحكم')),
+      );
+      expect(direction, TextDirection.rtl);
+    });
+  });
+
+  group('Validators', () {
+    test('email and password rules', () {
+      expect(Validators.email('a@b.co'), isNull);
+      expect(Validators.email('bad'), isNotNull);
+      expect(Validators.password('Valid12a'), isNull);
+      expect(Validators.password('short'), isNotNull);
+    });
   });
 }

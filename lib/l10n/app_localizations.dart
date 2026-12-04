@@ -98,29 +98,107 @@ abstract class AppLocalizations {
     Locale('en')
   ];
 
-  /// No description provided for @appTitle.
+  /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'SmartGov Platform'**
-  String get appTitle;
+  /// **'EcoWatt'**
+  String get appName;
 
-  /// No description provided for @telemetry.
+  /// No description provided for @tagline.
   ///
   /// In en, this message translates to:
-  /// **'Telemetry'**
-  String get telemetry;
+  /// **'Smart Digital Governance Platform'**
+  String get tagline;
 
-  /// No description provided for @report.
+  /// No description provided for @login.
   ///
   /// In en, this message translates to:
-  /// **'Report'**
-  String get report;
+  /// **'Log in'**
+  String get login;
 
-  /// No description provided for @ethics.
+  /// No description provided for @signUp.
   ///
   /// In en, this message translates to:
-  /// **'Ethics'**
-  String get ethics;
+  /// **'Sign up'**
+  String get signUp;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logout;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPassword;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPassword;
+
+  /// No description provided for @sendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get sendResetLink;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @dontHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get dontHaveAccount;
+
+  /// No description provided for @dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboard;
+
+  /// No description provided for @recommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations'**
+  String get recommendations;
 
   /// No description provided for @alerts.
   ///
@@ -128,131 +206,239 @@ abstract class AppLocalizations {
   /// **'Alerts'**
   String get alerts;
 
-  /// No description provided for @energyTelemetry.
+  /// No description provided for @complaints.
   ///
   /// In en, this message translates to:
-  /// **'Energy Telemetry'**
-  String get energyTelemetry;
+  /// **'Complaints'**
+  String get complaints;
 
-  /// No description provided for @monthlyUsage.
+  /// No description provided for @profile.
   ///
   /// In en, this message translates to:
-  /// **'Monthly Usage'**
-  String get monthlyUsage;
+  /// **'Profile'**
+  String get profile;
 
-  /// No description provided for @dailyConsumption.
+  /// No description provided for @admin.
   ///
   /// In en, this message translates to:
-  /// **'Daily Consumption (kWh)'**
-  String get dailyConsumption;
+  /// **'Admin'**
+  String get admin;
 
-  /// No description provided for @tier.
+  /// No description provided for @settings.
   ///
   /// In en, this message translates to:
-  /// **'Tier {level} (1-7)'**
-  String tier(String level);
+  /// **'Settings'**
+  String get settings;
 
-  /// No description provided for @whistleblowingTitle.
+  /// No description provided for @currentReading.
   ///
   /// In en, this message translates to:
-  /// **'Secure Whistleblowing'**
-  String get whistleblowingTitle;
+  /// **'Current reading'**
+  String get currentReading;
 
-  /// No description provided for @reportIncident.
+  /// No description provided for @energyConsumption.
   ///
   /// In en, this message translates to:
-  /// **'Report an Incident'**
-  String get reportIncident;
+  /// **'Energy consumption'**
+  String get energyConsumption;
 
-  /// No description provided for @incidentType.
+  /// No description provided for @historicalTrends.
   ///
   /// In en, this message translates to:
-  /// **'Incident Type'**
-  String get incidentType;
+  /// **'Historical trends'**
+  String get historicalTrends;
 
-  /// No description provided for @description.
+  /// No description provided for @dailySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily summary'**
+  String get dailySummary;
+
+  /// No description provided for @monthlySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly summary'**
+  String get monthlySummary;
+
+  /// No description provided for @highConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'High consumption'**
+  String get highConsumption;
+
+  /// No description provided for @deviceStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Device status'**
+  String get deviceStatus;
+
+  /// No description provided for @connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connected;
+
+  /// No description provided for @disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get disconnected;
+
+  /// No description provided for @demoMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Demonstration mode'**
+  String get demoMode;
+
+  /// No description provided for @demoModeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data only. Not live sensor readings.'**
+  String get demoModeDescription;
+
+  /// No description provided for @submitComplaint.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit complaint'**
+  String get submitComplaint;
+
+  /// No description provided for @complaintCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get complaintCategory;
+
+  /// No description provided for @complaintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get complaintTitle;
+
+  /// No description provided for @complaintDescription.
   ///
   /// In en, this message translates to:
   /// **'Description'**
-  String get description;
+  String get complaintDescription;
 
-  /// No description provided for @submitReport.
+  /// No description provided for @complaintStatus.
   ///
   /// In en, this message translates to:
-  /// **'Prepare Report'**
-  String get submitReport;
+  /// **'Status'**
+  String get complaintStatus;
 
-  /// No description provided for @reportPrivacyNotice.
+  /// No description provided for @referenceNumber.
   ///
   /// In en, this message translates to:
-  /// **'This form does not send or store reports.'**
-  String get reportPrivacyNotice;
+  /// **'Reference number'**
+  String get referenceNumber;
 
-  /// No description provided for @incidentTypeRequired.
+  /// No description provided for @submitted.
   ///
   /// In en, this message translates to:
-  /// **'Enter an incident type'**
-  String get incidentTypeRequired;
+  /// **'Submitted'**
+  String get submitted;
 
-  /// No description provided for @descriptionRequired.
+  /// No description provided for @underReview.
   ///
   /// In en, this message translates to:
-  /// **'Enter a description'**
-  String get descriptionRequired;
+  /// **'Under review'**
+  String get underReview;
 
-  /// No description provided for @reportNotSent.
+  /// No description provided for @inProgress.
   ///
   /// In en, this message translates to:
-  /// **'Report prepared. Secure submission is not connected yet.'**
-  String get reportNotSent;
+  /// **'In progress'**
+  String get inProgress;
 
-  /// No description provided for @ethicsTitle.
+  /// No description provided for @resolved.
   ///
   /// In en, this message translates to:
-  /// **'Ethics & Integrity'**
-  String get ethicsTitle;
+  /// **'Resolved'**
+  String get resolved;
 
-  /// No description provided for @codeOfConduct.
+  /// No description provided for @rejected.
   ///
   /// In en, this message translates to:
-  /// **'Code of Conduct'**
-  String get codeOfConduct;
+  /// **'Rejected'**
+  String get rejected;
 
-  /// No description provided for @transparencyPolicy.
+  /// No description provided for @closed.
   ///
   /// In en, this message translates to:
-  /// **'Transparency & Anti-Corruption Policy'**
-  String get transparencyPolicy;
+  /// **'Closed'**
+  String get closed;
 
-  /// No description provided for @alertsTitle.
+  /// No description provided for @markAsRead.
   ///
   /// In en, this message translates to:
-  /// **'System Alerts'**
-  String get alertsTitle;
+  /// **'Mark as read'**
+  String get markAsRead;
 
-  /// No description provided for @alertOveruse.
+  /// No description provided for @acknowledge.
   ///
   /// In en, this message translates to:
-  /// **'High Energy Usage Detected'**
-  String get alertOveruse;
+  /// **'Acknowledge'**
+  String get acknowledge;
 
-  /// No description provided for @alertOveruseDesc.
+  /// No description provided for @complete.
   ///
   /// In en, this message translates to:
-  /// **'Grid node 4B exceeded threshold by 18%.'**
-  String get alertOveruseDesc;
+  /// **'Mark complete'**
+  String get complete;
 
-  /// No description provided for @alertMaintenance.
+  /// No description provided for @priority.
   ///
   /// In en, this message translates to:
-  /// **'Scheduled Maintenance'**
-  String get alertMaintenance;
+  /// **'Priority'**
+  String get priority;
 
-  /// No description provided for @alertMaintenanceDesc.
+  /// No description provided for @high.
   ///
   /// In en, this message translates to:
-  /// **'Sensor calibration scheduled for tomorrow at 02:00 UTC.'**
-  String get alertMaintenanceDesc;
+  /// **'High'**
+  String get high;
+
+  /// No description provided for @medium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get medium;
+
+  /// No description provided for @low.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get low;
+
+  /// No description provided for @noData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data available'**
+  String get noData;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
 
   /// No description provided for @filter.
   ///
@@ -260,143 +446,215 @@ abstract class AppLocalizations {
   /// **'Filter'**
   String get filter;
 
-  /// No description provided for @dateRange.
+  /// No description provided for @exportCsv.
   ///
   /// In en, this message translates to:
-  /// **'Date Range'**
-  String get dateRange;
+  /// **'Export CSV'**
+  String get exportCsv;
 
-  /// No description provided for @startDate.
+  /// No description provided for @language.
   ///
   /// In en, this message translates to:
-  /// **'Start Date'**
-  String get startDate;
+  /// **'Language'**
+  String get language;
 
-  /// No description provided for @endDate.
+  /// No description provided for @theme.
   ///
   /// In en, this message translates to:
-  /// **'End Date'**
-  String get endDate;
+  /// **'Theme'**
+  String get theme;
 
-  /// No description provided for @aggregationLevel.
+  /// No description provided for @light.
   ///
   /// In en, this message translates to:
-  /// **'Aggregation Level'**
-  String get aggregationLevel;
+  /// **'Light'**
+  String get light;
 
-  /// No description provided for @hourly.
+  /// No description provided for @dark.
   ///
   /// In en, this message translates to:
-  /// **'Hourly'**
-  String get hourly;
+  /// **'Dark'**
+  String get dark;
 
-  /// No description provided for @daily.
+  /// No description provided for @system.
   ///
   /// In en, this message translates to:
-  /// **'Daily'**
-  String get daily;
+  /// **'System'**
+  String get system;
 
-  /// No description provided for @weekly.
+  /// No description provided for @loading.
   ///
   /// In en, this message translates to:
-  /// **'Weekly'**
-  String get weekly;
+  /// **'Loading…'**
+  String get loading;
 
-  /// No description provided for @monthly.
+  /// No description provided for @errorOccurred.
   ///
   /// In en, this message translates to:
-  /// **'Monthly'**
-  String get monthly;
+  /// **'An error occurred'**
+  String get errorOccurred;
 
-  /// No description provided for @apply.
+  /// No description provided for @sessionExpired.
   ///
   /// In en, this message translates to:
-  /// **'Apply'**
-  String get apply;
+  /// **'Session expired. Please log in again.'**
+  String get sessionExpired;
 
-  /// No description provided for @noDataAvailable.
+  /// No description provided for @invalidCredentials.
   ///
   /// In en, this message translates to:
-  /// **'No data available'**
-  String get noDataAvailable;
+  /// **'Invalid email or password'**
+  String get invalidCredentials;
 
-  /// No description provided for @darkMode.
+  /// No description provided for @emailAlreadyRegistered.
   ///
   /// In en, this message translates to:
-  /// **'Dark Mode'**
-  String get darkMode;
+  /// **'This email is already registered'**
+  String get emailAlreadyRegistered;
 
-  /// No description provided for @presetRange.
+  /// No description provided for @passwordResetSent.
   ///
   /// In en, this message translates to:
-  /// **'Preset Range'**
-  String get presetRange;
+  /// **'Password reset email sent. Check your inbox.'**
+  String get passwordResetSent;
 
-  /// No description provided for @today.
+  /// No description provided for @welcomeBack.
   ///
   /// In en, this message translates to:
-  /// **'Today'**
-  String get today;
+  /// **'Welcome back'**
+  String get welcomeBack;
 
-  /// No description provided for @yesterday.
+  /// No description provided for @getStarted.
   ///
   /// In en, this message translates to:
-  /// **'Yesterday'**
-  String get yesterday;
+  /// **'Get started with EcoWatt'**
+  String get getStarted;
 
-  /// No description provided for @thisWeek.
+  /// No description provided for @power.
   ///
   /// In en, this message translates to:
-  /// **'This Week'**
-  String get thisWeek;
+  /// **'Power'**
+  String get power;
 
-  /// No description provided for @lastWeek.
+  /// No description provided for @energy.
   ///
   /// In en, this message translates to:
-  /// **'Last Week'**
-  String get lastWeek;
+  /// **'Energy'**
+  String get energy;
 
-  /// No description provided for @thisMonth.
+  /// No description provided for @voltage.
   ///
   /// In en, this message translates to:
-  /// **'This Month'**
-  String get thisMonth;
+  /// **'Voltage'**
+  String get voltage;
 
-  /// No description provided for @lastMonth.
+  /// No description provided for @current.
   ///
   /// In en, this message translates to:
-  /// **'Last Month'**
-  String get lastMonth;
+  /// **'Current'**
+  String get current;
 
-  /// No description provided for @thisQuarter.
+  /// No description provided for @lastUpdated.
   ///
   /// In en, this message translates to:
-  /// **'This Quarter'**
-  String get thisQuarter;
+  /// **'Last updated'**
+  String get lastUpdated;
 
-  /// No description provided for @customRange.
+  /// No description provided for @viewAll.
   ///
   /// In en, this message translates to:
-  /// **'Custom Range'**
-  String get customRange;
+  /// **'View all'**
+  String get viewAll;
 
-  /// No description provided for @totalConsumption.
+  /// No description provided for @adminDashboard.
   ///
   /// In en, this message translates to:
-  /// **'Total Consumption'**
-  String get totalConsumption;
+  /// **'Admin dashboard'**
+  String get adminDashboard;
 
-  /// No description provided for @averageConsumption.
+  /// No description provided for @users.
   ///
   /// In en, this message translates to:
-  /// **'Average Consumption'**
-  String get averageConsumption;
+  /// **'Users'**
+  String get users;
 
-  /// No description provided for @peakConsumption.
+  /// No description provided for @reports.
   ///
   /// In en, this message translates to:
-  /// **'Peak Consumption'**
-  String get peakConsumption;
+  /// **'Reports'**
+  String get reports;
+
+  /// No description provided for @complaintManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Complaint management'**
+  String get complaintManagement;
+
+  /// No description provided for @addResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Add response'**
+  String get addResponse;
+
+  /// No description provided for @internalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal note'**
+  String get internalNote;
+
+  /// No description provided for @residentResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Response to resident'**
+  String get residentResponse;
+
+  /// No description provided for @changeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Change status'**
+  String get changeStatus;
+
+  /// No description provided for @noComplaints.
+  ///
+  /// In en, this message translates to:
+  /// **'No complaints yet'**
+  String get noComplaints;
+
+  /// No description provided for @noAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts'**
+  String get noAlerts;
+
+  /// No description provided for @noRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'No recommendations'**
+  String get noRecommendations;
+
+  /// No description provided for @actualMeasurement.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual measurement'**
+  String get actualMeasurement;
+
+  /// No description provided for @calculatedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated value'**
+  String get calculatedValue;
+
+  /// No description provided for @estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get estimate;
+
+  /// No description provided for @unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get unavailable;
 }
 
 class _AppLocalizationsDelegate

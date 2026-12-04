@@ -1,18 +1,35 @@
+/// Base application exception with a user-facing message.
 class AppException implements Exception {
   final String message;
-  final int? statusCode;
+  final String? code;
+  final Object? cause;
 
-  AppException(this.message, [this.statusCode]);
+  const AppException(this.message, {this.code, this.cause});
 
   @override
-  String toString() => 'AppException: $message (Code: ${statusCode ?? 'N/A'})';
+  String toString() => 'AppException($code): $message';
+}
+
+class AppAuthException extends AppException {
+  const AppAuthException(super.message, {super.code, super.cause});
 }
 
 class NetworkException extends AppException {
-  NetworkException([String message = 'No Internet connection or server unreachable'])
-      : super(message, 503);
+  const NetworkException(super.message, {super.code, super.cause});
 }
 
-class AuthException extends AppException {
-  AuthException([String message = 'Unauthorized access']) : super(message, 401);
+class ValidationException extends AppException {
+  const ValidationException(super.message, {super.code, super.cause});
+}
+
+class NotFoundException extends AppException {
+  const NotFoundException(super.message, {super.code, super.cause});
+}
+
+class PermissionException extends AppException {
+  const PermissionException(super.message, {super.code, super.cause});
+}
+
+class TelemetryException extends AppException {
+  const TelemetryException(super.message, {super.code, super.cause});
 }

@@ -1,6 +1,6 @@
 {
-    "name": "nextwatt_gov",
-    "short_name": "nextwatt_gov",
+    "name": "ecowatt",
+    "short_name": "ecowatt",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

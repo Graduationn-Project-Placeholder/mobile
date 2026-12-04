@@ -9,156 +9,282 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'منصة الحكومة الذكية';
+  String get appName => 'إيكو وات';
 
   @override
-  String get telemetry => 'القياسات';
+  String get tagline => 'منصة الحوكمة الرقمية الذكية';
 
   @override
-  String get report => 'بلاغ';
+  String get login => 'تسجيل الدخول';
 
   @override
-  String get ethics => 'الأخلاقيات';
+  String get signUp => 'إنشاء حساب';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get resetPassword => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get sendResetLink => 'إرسال رابط إعادة التعيين';
+
+  @override
+  String get fullName => 'الاسم الكامل';
+
+  @override
+  String get createAccount => 'إنشاء حساب';
+
+  @override
+  String get alreadyHaveAccount => 'لديك حساب بالفعل؟';
+
+  @override
+  String get dontHaveAccount => 'ليس لديك حساب؟';
+
+  @override
+  String get dashboard => 'لوحة التحكم';
+
+  @override
+  String get recommendations => 'التوصيات';
 
   @override
   String get alerts => 'التنبيهات';
 
   @override
-  String get energyTelemetry => 'قياسات الطاقة';
+  String get complaints => 'الشكاوى';
 
   @override
-  String get monthlyUsage => 'الاستهلاك الشهري';
+  String get profile => 'الملف الشخصي';
 
   @override
-  String get dailyConsumption => 'الاستهلاك اليومي (ك.و.س)';
+  String get admin => 'الإدارة';
 
   @override
-  String tier(String level) {
-    return 'المستوى $level (1-7)';
-  }
+  String get settings => 'الإعدادات';
 
   @override
-  String get whistleblowingTitle => 'الإبلاغ الآمن';
+  String get currentReading => 'القراءة الحالية';
 
   @override
-  String get reportIncident => 'تقديم بلاغ عن مخالفة';
+  String get energyConsumption => 'استهلاك الطاقة';
 
   @override
-  String get incidentType => 'نوع المخالفة';
+  String get historicalTrends => 'الاتجاهات التاريخية';
 
   @override
-  String get description => 'تفاصيل البلاغ';
+  String get dailySummary => 'الملخص اليومي';
 
   @override
-  String get submitReport => 'تجهيز البلاغ';
+  String get monthlySummary => 'الملخص الشهري';
 
   @override
-  String get reportPrivacyNotice => 'هذا النموذج لا يرسل البلاغات أو يحفظها.';
+  String get highConsumption => 'استهلاك مرتفع';
 
   @override
-  String get incidentTypeRequired => 'يرجى إدخال نوع المخالفة';
+  String get deviceStatus => 'حالة الجهاز';
 
   @override
-  String get descriptionRequired => 'يرجى إدخال تفاصيل البلاغ';
+  String get connected => 'متصل';
 
   @override
-  String get reportNotSent =>
-      'تم تجهيز البلاغ. خدمة الإرسال الآمن غير متصلة بعد.';
+  String get disconnected => 'غير متصل';
 
   @override
-  String get ethicsTitle => 'الأخلاقيات والنزاهة';
+  String get demoMode => 'وضع العرض التوضيحي';
 
   @override
-  String get codeOfConduct => 'ميثاق السلوك المهني';
+  String get demoModeDescription =>
+      'بيانات تجريبية فقط. ليست قراءات حية من المستشعرات.';
 
   @override
-  String get transparencyPolicy => 'سياسة الشفافية ومكافحة الفساد';
+  String get submitComplaint => 'تقديم شكوى';
 
   @override
-  String get alertsTitle => 'تنبيهات النظام';
+  String get complaintCategory => 'الفئة';
 
   @override
-  String get alertOveruse => 'تم رصد استهلاك مرتفع للطاقة';
+  String get complaintTitle => 'العنوان';
 
   @override
-  String get alertOveruseDesc => 'تجاوزت العقدة 4B الحد المسموح به بنسبة 18%.';
+  String get complaintDescription => 'الوصف';
 
   @override
-  String get alertMaintenance => 'صيانة مجدولة';
+  String get complaintStatus => 'الحالة';
 
   @override
-  String get alertMaintenanceDesc =>
-      'تم جدولة معايرة المستشعرات غداً الساعة 02:00 UTC.';
+  String get referenceNumber => 'رقم المرجع';
+
+  @override
+  String get submitted => 'مُقدَّمة';
+
+  @override
+  String get underReview => 'قيد المراجعة';
+
+  @override
+  String get inProgress => 'قيد المعالجة';
+
+  @override
+  String get resolved => 'تم الحل';
+
+  @override
+  String get rejected => 'مرفوضة';
+
+  @override
+  String get closed => 'مغلقة';
+
+  @override
+  String get markAsRead => 'تعليم كمقروء';
+
+  @override
+  String get acknowledge => 'تأكيد الاستلام';
+
+  @override
+  String get complete => 'تمييز كمكتمل';
+
+  @override
+  String get priority => 'الأولوية';
+
+  @override
+  String get high => 'عالية';
+
+  @override
+  String get medium => 'متوسطة';
+
+  @override
+  String get low => 'منخفضة';
+
+  @override
+  String get noData => 'لا توجد بيانات';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get search => 'بحث';
 
   @override
   String get filter => 'تصفية';
 
   @override
-  String get dateRange => 'نطاق التاريخ';
+  String get exportCsv => 'تصدير CSV';
 
   @override
-  String get startDate => 'تاريخ البداية';
+  String get language => 'اللغة';
 
   @override
-  String get endDate => 'تاريخ النهاية';
+  String get theme => 'المظهر';
 
   @override
-  String get aggregationLevel => 'مستوى التجميع';
+  String get light => 'فاتح';
 
   @override
-  String get hourly => 'ساعي';
+  String get dark => 'داكن';
 
   @override
-  String get daily => 'يومي';
+  String get system => 'النظام';
 
   @override
-  String get weekly => 'أسبوعي';
+  String get loading => 'جاري التحميل…';
 
   @override
-  String get monthly => 'شهري';
+  String get errorOccurred => 'حدث خطأ';
 
   @override
-  String get apply => 'تطبيق';
+  String get sessionExpired => 'انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.';
 
   @override
-  String get noDataAvailable => 'لا توجد بيانات متاحة';
+  String get invalidCredentials => 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
 
   @override
-  String get darkMode => 'الوضع الداكن';
+  String get emailAlreadyRegistered => 'هذا البريد مسجّل مسبقاً';
 
   @override
-  String get presetRange => 'النطاق المحدد مسبقًا';
+  String get passwordResetSent => 'تم إرسال رابط إعادة التعيين. تحقق من بريدك.';
 
   @override
-  String get today => 'اليوم';
+  String get welcomeBack => 'مرحباً بعودتك';
 
   @override
-  String get yesterday => 'أمس';
+  String get getStarted => 'ابدأ مع إيكو وات';
 
   @override
-  String get thisWeek => 'هذا الأسبوع';
+  String get power => 'القدرة';
 
   @override
-  String get lastWeek => 'الأسبوع الماضي';
+  String get energy => 'الطاقة';
 
   @override
-  String get thisMonth => 'هذا الشهر';
+  String get voltage => 'الجهد';
 
   @override
-  String get lastMonth => 'الشهر الماضي';
+  String get current => 'التيار';
 
   @override
-  String get thisQuarter => 'هذا الربع';
+  String get lastUpdated => 'آخر تحديث';
 
   @override
-  String get customRange => 'نطاق مخصص';
+  String get viewAll => 'عرض الكل';
 
   @override
-  String get totalConsumption => 'الاستهلاك الإجمالي';
+  String get adminDashboard => 'لوحة تحكم الإدارة';
 
   @override
-  String get averageConsumption => 'الاستهلاك المتوسط';
+  String get users => 'المستخدمون';
 
   @override
-  String get peakConsumption => 'الاستهلاك الأقصى';
+  String get reports => 'التقارير';
+
+  @override
+  String get complaintManagement => 'إدارة الشكاوى';
+
+  @override
+  String get addResponse => 'إضافة رد';
+
+  @override
+  String get internalNote => 'ملاحظة داخلية';
+
+  @override
+  String get residentResponse => 'الرد على المقيم';
+
+  @override
+  String get changeStatus => 'تغيير الحالة';
+
+  @override
+  String get noComplaints => 'لا توجد شكاوى بعد';
+
+  @override
+  String get noAlerts => 'لا توجد تنبيهات';
+
+  @override
+  String get noRecommendations => 'لا توجد توصيات';
+
+  @override
+  String get actualMeasurement => 'قياس فعلي';
+
+  @override
+  String get calculatedValue => 'قيمة محسوبة';
+
+  @override
+  String get estimate => 'تقدير';
+
+  @override
+  String get unavailable => 'غير متاح';
 }

@@ -9,156 +9,283 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'SmartGov Platform';
+  String get appName => 'EcoWatt';
 
   @override
-  String get telemetry => 'Telemetry';
+  String get tagline => 'Smart Digital Governance Platform';
 
   @override
-  String get report => 'Report';
+  String get login => 'Log in';
 
   @override
-  String get ethics => 'Ethics';
+  String get signUp => 'Sign up';
+
+  @override
+  String get logout => 'Log out';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get sendResetLink => 'Send reset link';
+
+  @override
+  String get fullName => 'Full name';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get dontHaveAccount => 'Don\'t have an account?';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get recommendations => 'Recommendations';
 
   @override
   String get alerts => 'Alerts';
 
   @override
-  String get energyTelemetry => 'Energy Telemetry';
+  String get complaints => 'Complaints';
 
   @override
-  String get monthlyUsage => 'Monthly Usage';
+  String get profile => 'Profile';
 
   @override
-  String get dailyConsumption => 'Daily Consumption (kWh)';
+  String get admin => 'Admin';
 
   @override
-  String tier(String level) {
-    return 'Tier $level (1-7)';
-  }
+  String get settings => 'Settings';
 
   @override
-  String get whistleblowingTitle => 'Secure Whistleblowing';
+  String get currentReading => 'Current reading';
 
   @override
-  String get reportIncident => 'Report an Incident';
+  String get energyConsumption => 'Energy consumption';
 
   @override
-  String get incidentType => 'Incident Type';
+  String get historicalTrends => 'Historical trends';
 
   @override
-  String get description => 'Description';
+  String get dailySummary => 'Daily summary';
 
   @override
-  String get submitReport => 'Prepare Report';
+  String get monthlySummary => 'Monthly summary';
 
   @override
-  String get reportPrivacyNotice => 'This form does not send or store reports.';
+  String get highConsumption => 'High consumption';
 
   @override
-  String get incidentTypeRequired => 'Enter an incident type';
+  String get deviceStatus => 'Device status';
 
   @override
-  String get descriptionRequired => 'Enter a description';
+  String get connected => 'Connected';
 
   @override
-  String get reportNotSent =>
-      'Report prepared. Secure submission is not connected yet.';
+  String get disconnected => 'Disconnected';
 
   @override
-  String get ethicsTitle => 'Ethics & Integrity';
+  String get demoMode => 'Demonstration mode';
 
   @override
-  String get codeOfConduct => 'Code of Conduct';
+  String get demoModeDescription =>
+      'Sample data only. Not live sensor readings.';
 
   @override
-  String get transparencyPolicy => 'Transparency & Anti-Corruption Policy';
+  String get submitComplaint => 'Submit complaint';
 
   @override
-  String get alertsTitle => 'System Alerts';
+  String get complaintCategory => 'Category';
 
   @override
-  String get alertOveruse => 'High Energy Usage Detected';
+  String get complaintTitle => 'Title';
 
   @override
-  String get alertOveruseDesc => 'Grid node 4B exceeded threshold by 18%.';
+  String get complaintDescription => 'Description';
 
   @override
-  String get alertMaintenance => 'Scheduled Maintenance';
+  String get complaintStatus => 'Status';
 
   @override
-  String get alertMaintenanceDesc =>
-      'Sensor calibration scheduled for tomorrow at 02:00 UTC.';
+  String get referenceNumber => 'Reference number';
+
+  @override
+  String get submitted => 'Submitted';
+
+  @override
+  String get underReview => 'Under review';
+
+  @override
+  String get inProgress => 'In progress';
+
+  @override
+  String get resolved => 'Resolved';
+
+  @override
+  String get rejected => 'Rejected';
+
+  @override
+  String get closed => 'Closed';
+
+  @override
+  String get markAsRead => 'Mark as read';
+
+  @override
+  String get acknowledge => 'Acknowledge';
+
+  @override
+  String get complete => 'Mark complete';
+
+  @override
+  String get priority => 'Priority';
+
+  @override
+  String get high => 'High';
+
+  @override
+  String get medium => 'Medium';
+
+  @override
+  String get low => 'Low';
+
+  @override
+  String get noData => 'No data available';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get search => 'Search';
 
   @override
   String get filter => 'Filter';
 
   @override
-  String get dateRange => 'Date Range';
+  String get exportCsv => 'Export CSV';
 
   @override
-  String get startDate => 'Start Date';
+  String get language => 'Language';
 
   @override
-  String get endDate => 'End Date';
+  String get theme => 'Theme';
 
   @override
-  String get aggregationLevel => 'Aggregation Level';
+  String get light => 'Light';
 
   @override
-  String get hourly => 'Hourly';
+  String get dark => 'Dark';
 
   @override
-  String get daily => 'Daily';
+  String get system => 'System';
 
   @override
-  String get weekly => 'Weekly';
+  String get loading => 'Loading…';
 
   @override
-  String get monthly => 'Monthly';
+  String get errorOccurred => 'An error occurred';
 
   @override
-  String get apply => 'Apply';
+  String get sessionExpired => 'Session expired. Please log in again.';
 
   @override
-  String get noDataAvailable => 'No data available';
+  String get invalidCredentials => 'Invalid email or password';
 
   @override
-  String get darkMode => 'Dark Mode';
+  String get emailAlreadyRegistered => 'This email is already registered';
 
   @override
-  String get presetRange => 'Preset Range';
+  String get passwordResetSent =>
+      'Password reset email sent. Check your inbox.';
 
   @override
-  String get today => 'Today';
+  String get welcomeBack => 'Welcome back';
 
   @override
-  String get yesterday => 'Yesterday';
+  String get getStarted => 'Get started with EcoWatt';
 
   @override
-  String get thisWeek => 'This Week';
+  String get power => 'Power';
 
   @override
-  String get lastWeek => 'Last Week';
+  String get energy => 'Energy';
 
   @override
-  String get thisMonth => 'This Month';
+  String get voltage => 'Voltage';
 
   @override
-  String get lastMonth => 'Last Month';
+  String get current => 'Current';
 
   @override
-  String get thisQuarter => 'This Quarter';
+  String get lastUpdated => 'Last updated';
 
   @override
-  String get customRange => 'Custom Range';
+  String get viewAll => 'View all';
 
   @override
-  String get totalConsumption => 'Total Consumption';
+  String get adminDashboard => 'Admin dashboard';
 
   @override
-  String get averageConsumption => 'Average Consumption';
+  String get users => 'Users';
 
   @override
-  String get peakConsumption => 'Peak Consumption';
+  String get reports => 'Reports';
+
+  @override
+  String get complaintManagement => 'Complaint management';
+
+  @override
+  String get addResponse => 'Add response';
+
+  @override
+  String get internalNote => 'Internal note';
+
+  @override
+  String get residentResponse => 'Response to resident';
+
+  @override
+  String get changeStatus => 'Change status';
+
+  @override
+  String get noComplaints => 'No complaints yet';
+
+  @override
+  String get noAlerts => 'No alerts';
+
+  @override
+  String get noRecommendations => 'No recommendations';
+
+  @override
+  String get actualMeasurement => 'Actual measurement';
+
+  @override
+  String get calculatedValue => 'Calculated value';
+
+  @override
+  String get estimate => 'Estimate';
+
+  @override
+  String get unavailable => 'Unavailable';
 }

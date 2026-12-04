@@ -1,0 +1,5 @@
+[functions.ingest-telemetry]
+verify_jwt = false
+
+[functions.admin-actions]
+verify_jwt = true
