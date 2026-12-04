@@ -96,7 +96,10 @@ void main() {
       await tester.pumpWidget(_testApp(home: const SubmitComplaintPage()));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Submit complaint'));
+      final submitButton =
+          find.widgetWithText(ElevatedButton, 'Submit complaint');
+      await tester.ensureVisible(submitButton);
+      await tester.tap(submitButton);
       await tester.pumpAndSettle();
 
       expect(find.text('Please select a category'), findsOneWidget);
@@ -113,7 +116,10 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(0), 'Hi');
       await tester.enterText(find.byType(TextFormField).at(1), 'Too short');
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Submit complaint'));
+      final submitButton =
+          find.widgetWithText(ElevatedButton, 'Submit complaint');
+      await tester.ensureVisible(submitButton);
+      await tester.tap(submitButton);
       await tester.pumpAndSettle();
 
       expect(find.textContaining('at least 5 characters'), findsOneWidget);
@@ -127,7 +133,7 @@ void main() {
         id: 'res-1',
         email: 'resident@test.com',
         fullName: 'Resident',
-        role: AppConstants.roleResident,
+        role: AppConstants.roleUser,
         createdAt: DateTime(2026, 1, 1),
       );
 
@@ -201,7 +207,7 @@ void main() {
         _testApp(
           home: Builder(
             builder: (context) {
-              final l10n = AppLocalizations.of(context);
+              final l10n = AppLocalizations.of(context)!;
               return Scaffold(body: Text(l10n.dashboard));
             },
           ),

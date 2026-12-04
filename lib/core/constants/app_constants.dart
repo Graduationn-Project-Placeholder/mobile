@@ -28,6 +28,13 @@ class AppConstants {
     statusRejected,
   ];
 
+  static const Map<String, List<String>> complaintTransitions = {
+    statusSubmitted: [statusInProgress],
+    statusInProgress: [statusFixed, statusRejected],
+    statusFixed: [],
+    statusRejected: [],
+  };
+
   static const List<String> complaintCategories = [
     'power_outage',
     'voltage',
