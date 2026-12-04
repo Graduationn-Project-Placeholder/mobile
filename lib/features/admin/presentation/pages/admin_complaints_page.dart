@@ -1,12 +1,14 @@
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/config/data_source.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_formatters.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../shared/models/complaint.dart';
 import '../../../../shared/services/demo_data_service.dart';
@@ -15,7 +17,8 @@ class AdminComplaintsPage extends ConsumerStatefulWidget {
   const AdminComplaintsPage({super.key});
 
   @override
-  ConsumerState<AdminComplaintsPage> createState() => _AdminComplaintsPageState();
+  ConsumerState<AdminComplaintsPage> createState() =>
+      _AdminComplaintsPageState();
 }
 
 class _AdminComplaintsPageState extends ConsumerState<AdminComplaintsPage> {
@@ -37,9 +40,10 @@ class _AdminComplaintsPageState extends ConsumerState<AdminComplaintsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Complaint management'),
+        title: Text(l10n.complaintManagement),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
@@ -48,11 +52,11 @@ class _AdminComplaintsPageState extends ConsumerState<AdminComplaintsPage> {
           PopupMenuButton<String?>(
             onSelected: (v) => setState(() => _statusFilter = v),
             itemBuilder: (_) => [
-              const PopupMenuItem(value: null, child: Text('All statuses')),
+              PopupMenuItem(value: null, child: Text(l10n.allStatuses)),
               ...AppConstants.complaintStatuses.map(
                 (s) => PopupMenuItem(
                   value: s,
-                  child: Text(s.replaceAll('_', ' ')),
+                  child: Text(l10n.complaintStatusLabel(s)),
                 ),
               ),
             ],
@@ -61,10 +65,10 @@ class _AdminComplaintsPageState extends ConsumerState<AdminComplaintsPage> {
         ],
       ),
       body: _filtered.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.inbox_outlined,
-              title: 'No complaints',
-              subtitle: 'Complaints submitted by residents will appear here.',
+              title: l10n.adminNoComplaints,
+              subtitle: l10n.noComplaintsSubtitle,
             )
           : ListView.separated(
               padding: const EdgeInsets.all(16),
@@ -72,14 +76,16 @@ class _AdminComplaintsPageState extends ConsumerState<AdminComplaintsPage> {
               separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 final c = _filtered[index];
+                final resolutionNote = l10n.localizedComplaintResolutionNote(c);
+                final residentResponse = l10n.localizedComplaintResponse(c);
                 return Card(
                   child: ExpansionTile(
                     title: Text(
-                      c.title,
+                      l10n.localizedComplaintTitle(c),
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(
-                      '${c.referenceNumber} · ${c.category.replaceAll('_', ' ')} · ${DateFormat.yMMMd().format(c.createdAt)}',
+                      '${c.referenceNumber} · ${l10n.complaintCategoryLabel(c.category)} · ${AppFormatters.date(context, c.createdAt, style: AppDateStyle.date)}',
                     ),
                     children: [
                       Padding(
@@ -87,25 +93,29 @@ class _AdminComplaintsPageState extends ConsumerState<AdminComplaintsPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(c.description),
+                            Text(l10n.localizedComplaintDescription(c)),
                             const SizedBox(height: 12),
                             Text(
-                              'Status: ${c.status.replaceAll('_', ' ')}',
-                              style: const TextStyle(fontWeight: FontWeight.w500),
+                              l10n.statusPrefix(
+                                l10n.complaintStatusLabel(c.status),
+                              ),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w500),
                             ),
-                            if (c.resolutionNotes != null) ...[
+                            if (resolutionNote != null) ...[
                               const SizedBox(height: 8),
                               Text(
-                                'Internal note (not visible to the resident): ${c.resolutionNotes}',
+                                l10n.internalNotePrivate(resolutionNote),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.navy,
                                 ),
                               ),
                             ],
-                            if (c.residentVisibleResponse != null) ...[
+                            if (residentResponse != null) ...[
                               const SizedBox(height: 8),
-                              Text('Resident response: ${c.residentVisibleResponse}'),
+                              Text(l10n
+                                  .residentResponsePrefix(residentResponse)),
                             ],
                             const SizedBox(height: 12),
                             Wrap(
@@ -125,14 +135,19 @@ class _AdminComplaintsPageState extends ConsumerState<AdminComplaintsPage> {
                                               .showSnackBar(
                                             SnackBar(
                                               content: Text(
-                                                'Status would change to $next (requires live backend).',
+                                                l10n.statusWouldChange(
+                                                  l10n.complaintStatusLabel(
+                                                      next),
+                                                ),
                                               ),
                                             ),
                                           );
                                         }
                                       });
                                     },
-                                    child: Text('→ ${next.replaceAll('_', ' ')}'),
+                                    child: Text(
+                                      '→ ${l10n.complaintStatusLabel(next)}',
+                                    ),
                                   ),
                               ],
                             ),

@@ -92,5 +92,485 @@
   "actualMeasurement": "Actual measurement",
   "calculatedValue": "Calculated value",
   "estimate": "Estimate",
-  "unavailable": "Unavailable"
+  "unavailable": "Unavailable",
+  "emailRequired": "Email is required",
+  "validEmail": "Enter a valid email address",
+  "passwordRequired": "Password is required",
+  "passwordMinLength": "Password must be at least 8 characters",
+  "passwordLetter": "Password must contain at least one letter",
+  "passwordNumber": "Password must contain at least one number",
+  "confirmPasswordRequired": "Please confirm your password",
+  "passwordMismatch": "Passwords do not match",
+  "fieldRequired": "{field} is required",
+  "@fieldRequired": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "recommendationRecentEveningBaseline": "{percent}% vs recent evening median",
+  "@recommendationRecentEveningBaseline": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "fieldMinLength": "{field} must be at least {min} characters",
+  "@fieldMinLength": {
+    "placeholders": {
+      "field": {},
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "recommendationRecentMorningBaseline": "Peak cluster on {count} recent mornings",
+  "@recommendationRecentMorningBaseline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldMaxLength": "{field} must be at most {max} characters",
+  "@fieldMaxLength": {
+    "placeholders": {
+      "field": {},
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordHelp": "At least 8 characters, with a letter and a number",
+  "joinEcoWatt": "Join {appName}",
+  "@joinEcoWatt": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
+  "signupDescription": "Monitor energy, receive recommendations, and submit governance complaints.",
+  "demoLoginHelp": "Any email/password works for a resident.\nUse {email} / {password} for admin.\nThese credentials only work when Supabase is not configured.",
+  "@demoLoginHelp": {
+    "placeholders": {
+      "email": {},
+      "password": {}
+    }
+  },
+  "signingIn": "Signing in…",
+  "creatingAccount": "Creating account…",
+  "signUpFailed": "Sign-up failed",
+  "checkInbox": "Check your inbox",
+  "resetEmailSentFor": "If an account exists for {email}, a password reset link has been sent.",
+  "@resetEmailSentFor": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "backToLogin": "Back to login",
+  "resetPasswordInstructions": "Enter the email associated with your account and we will send a reset link.",
+  "demoBannerMessage": "Demonstration mode: sample data only. Configure SUPABASE_URL and SUPABASE_ANON_KEY for live mode.",
+  "hybridBannerMessage": "Hybrid mode: live data active on verified domains; unverified domains use sample data.",
+  "sampleDataLabel": "SAMPLE",
+  "liveDataLabel": "LIVE",
+  "unavailableShortLabel": "N/A",
+  "sampleDataExplanation": "Showing sample data. Readings here are illustrative.",
+  "liveDataExplanation": "Showing live data from your home.",
+  "unavailableDataExplanation": "Live data is unavailable right now.",
+  "adminNoComplaints": "No complaints",
+  "noComplaintsSubtitle": "Complaints submitted by residents will appear here.",
+  "allStatuses": "All statuses",
+  "statusPrefix": "Status: {status}",
+  "@statusPrefix": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "internalNotePrivate": "Internal note (not visible to the resident): {note}",
+  "@internalNotePrivate": {
+    "placeholders": {
+      "note": {}
+    }
+  },
+  "residentResponsePrefix": "Resident response: {response}",
+  "@residentResponsePrefix": {
+    "placeholders": {
+      "response": {}
+    }
+  },
+  "statusWouldChange": "Status would change to {status} (requires live backend).",
+  "@statusWouldChange": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "all": "All",
+  "unread": "Unread",
+  "noAlertsSubtitle": "High-consumption events, recommendations, and status updates will appear here.",
+  "markAsReadTooltip": "Mark as read",
+  "highConsumptionAlertTitle": "High consumption event",
+  "highConsumptionAlertMessage": "Power exceeded {powerWithUnit} for more than 15 minutes at 19:42.",
+  "@highConsumptionAlertMessage": {
+    "placeholders": {
+      "powerWithUnit": {}
+    }
+  },
+  "newRecommendationAlertTitle": "New energy-saving tip",
+  "newRecommendationAlertMessage": "A recommendation about elevated evening consumption is available.",
+  "deviceStatusAlertTitle": "Device status",
+  "deviceStatusAlertMessage": "Demo device is reporting normally (simulation).",
+  "noComplaintsYetSubtitle": "Submit a governance complaint to track its progress.",
+  "submitShort": "Submit",
+  "complaintNotFound": "Complaint not found",
+  "complaint": "Complaint",
+  "categoryPrefix": "Category: {category}",
+  "@categoryPrefix": {
+    "placeholders": {
+      "category": {}
+    }
+  },
+  "description": "Description",
+  "response": "Response",
+  "categoryRequired": "Please select a category",
+  "liveComplaintUnavailable": "Live complaint API is not connected yet.",
+  "complaintSubmitted": "Complaint submitted",
+  "complaintSubmittedConfirmation": "Your complaint has been submitted",
+  "demonstrationReferenceNotice": "This reference was generated locally for demonstration. It was not saved to a server.",
+  "backToComplaints": "Back to complaints",
+  "describeIssue": "Describe the issue clearly so the administration can act on it.",
+  "photosCount": "Photos: {count} of {max}",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "addPhoto": "Add photo",
+  "photoUploadUnavailable": "Photo upload arrives with the live complaints API.",
+  "energyHistory": "Energy history",
+  "pairMeter": "Pair a meter",
+  "homeSettings": "Home settings",
+  "guidedApplianceSetup": "Guided appliance setup",
+  "goalsAndRewards": "Goals and rewards",
+  "groundTruthLogger": "Ground truth logger",
+  "appVersion": "App version",
+  "dataMode": "Data mode",
+  "englishLanguage": "English",
+  "arabicLanguage": "Arabic",
+  "fullDemoMode": "Full demonstration (auth + data)",
+  "hybridMode": "Hybrid (live auth, sample data)",
+  "liveMode": "Live",
+  "demoModeLabel": "DEMO",
+  "hybridModeLabel": "HYBRID",
+  "liveModeLabel": "LIVE",
+  "telemetryUnavailable": "Telemetry unavailable",
+  "noTelemetryData": "No telemetry data",
+  "sampleGeneratorEmpty": "Sample generator returned no points.",
+  "connectDeviceForTelemetry": "Connect a device and enable live telemetry, or run with DEMO_MODE to view sample readings.",
+  "welcomeUser": "Hello, {name}",
+  "@welcomeUser": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "resident": "Resident",
+  "lastUpdatedAt": "Last updated: {date}",
+  "@lastUpdatedAt": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "calculated": "Calculated",
+  "actual": "Actual",
+  "estimatedPowerFactor": "Est. (PF 0.9)",
+  "measured": "Measured",
+  "assumedOrMeasured": "Assumed / measured",
+  "device": "Device",
+  "simulated": "Simulated",
+  "online": "Online",
+  "notPhysicalDevice": "Not a physical device",
+  "liveFeed": "Live feed",
+  "powerTrendLast48Hours": "Power trend (last 48 h)",
+  "calculatedValuesNote": "Values marked calculated use assumed voltage and power factor.",
+  "adminProfileWelcome": "Welcome, {name}",
+  "@adminProfileWelcome": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "administrator": "Administrator",
+  "demoAdminName": "App Admin",
+  "demoTechnicianName": "Field Technician",
+  "demoHomeOwnerName": "Home Owner",
+  "mainApartment": "Main Apartment",
+  "sampleStatisticsNote": "Sample statistics — not production figures.",
+  "systemOverviewNote": "System overview based on available data.",
+  "activeDevices": "Active devices",
+  "openComplaints": "Open complaints",
+  "highConsumptionEvents": "High-consumption events",
+  "management": "Management",
+  "reviewAssignResolveComplaints": "Review, assign, and resolve complaints",
+  "viewRegisteredProfilesDemo": "View registered profiles (read-only in demo)",
+  "userManagementLiveOnly": "User management requires a live Supabase project with admin RLS policies.",
+  "exportReports": "Export reports",
+  "csvExportPermitted": "CSV export of permitted datasets",
+  "csvExportLiveOnly": "CSV export is available when live data is connected.",
+  "noRecommendationsSubtitle": "Energy-saving tips will appear here when the rule engine detects actionable patterns.",
+  "energyTip": "Energy tip",
+  "acknowledged": "Acknowledged",
+  "completed": "Completed",
+  "markFixed": "Mark fixed",
+  "noteForResident": "Note for the resident",
+  "assignedFieldJobs": "Assigned field jobs",
+  "noAssignedJobs": "No jobs assigned to you.",
+  "failedMessage": "Failed: {message}",
+  "@failedMessage": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "voltageLabel": "Voltage",
+  "recommendationsTitle": "Recommendations",
+  "month": "Month",
+  "week": "Week",
+  "threeMonths": "3 months",
+  "addHomeFirst": "Add a home first.",
+  "noHistoryYet": "No history yet. Hourly summaries appear after the rollup job has run on live data.",
+  "energyOverLastDays": "{energyWithUnit} over the last {days} days",
+  "@energyOverLastDays": {
+    "placeholders": {
+      "energyWithUnit": {},
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "pairMeterFirst": "Pair a meter first.",
+  "addressOptional": "Address (optional)",
+  "billingCycleStartDay": "Billing cycle start day (1-28)",
+  "openingMeterReading": "Opening meter reading (kWh)",
+  "openingReadingHelp": "Only set this on installation day; it anchors this cycle's bill.",
+  "saving": "Saving…",
+  "saved": "Saved.",
+  "homeName": "Home name",
+  "distributionArea": "Distribution area",
+  "meterName": "Meter name",
+  "myHome": "My Home",
+  "mainMeter": "Main meter",
+  "chooseDistributionArea": "Choose your distribution area first.",
+  "connectMeterFirstHome": "Connect your EcoWatt meter. If this is your first home, it is created for you.",
+  "distributionAreaFirstHome": "Distribution area (needed for your first home)",
+  "pairing": "Pairing…",
+  "meterPairedInstructions": "Meter paired. Enter this one-time token on the meter setup page. It is shown only now:",
+  "tokenCopied": "Token copied",
+  "wifiSetupPayload": "Wi-Fi setup payload: {payload}",
+  "@wifiSetupPayload": {
+    "placeholders": {
+      "payload": {}
+    }
+  },
+  "meterNextSteps": "Next: power the meter, join its setup network, paste the token. Readings appear on the dashboard within a minute.",
+  "savingGoal": "Saving goal…",
+  "monthlyHomeTarget": "Monthly home target",
+  "energyUsedThisCycle": "Used {usedWithUnit} of {goalWithUnit} this cycle",
+  "@energyUsedThisCycle": {
+    "placeholders": {
+      "usedWithUnit": {},
+      "goalWithUnit": {}
+    }
+  },
+  "points": "{count} points",
+  "@points": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "level": "Level: {name}",
+  "@level": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "starterLevel": "Starter",
+  "levelSaver": "Saver",
+  "levelBronze": "Bronze",
+  "levelSilver": "Silver",
+  "levelGold": "Gold",
+  "levelPlatinum": "Platinum",
+  "streakDays": "{count} days",
+  "@streakDays": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "goalStreak": "Goal streak (max 2.0x)",
+  "badges": "Badges",
+  "badgeFirstSteps": "First Steps",
+  "badgeFirstSaving": "First Saving",
+  "badgeSevenDays": "Seven Days",
+  "badgeGoalMet": "Goal Met",
+  "badgeTipMaster": "Tip Master",
+  "badgeBaselineAce": "Baseline Ace",
+  "noBadgesFirstSteps": "No badges yet. Calibrate an appliance to earn First Steps.",
+  "partnerRewards": "Partner rewards",
+  "partnerRewardsSetup": "Partner rewards are being set up.",
+  "assignedAppliance": "Appliance",
+  "markOn": "Mark ON",
+  "markOff": "Mark OFF",
+  "pairAndCalibrateFirst": "Pair a meter and calibrate appliances first.",
+  "savedLocallyOnly": "Saved locally only: {message}",
+  "@savedLocallyOnly": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "csvSaved": "CSV saved: {path}",
+  "@csvSaved": {
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "csvExportFailed": "CSV export failed: {message}",
+  "@csvExportFailed": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "groundTruthEventLogger": "Ground truth event logger",
+  "applianceAction": "{appliance} → {action}",
+  "@applianceAction": {
+    "placeholders": {
+      "appliance": {},
+      "action": {}
+    }
+  },
+  "guidedSetupTitle": "Guided appliance setup",
+  "profileCompletion": "Profile completion: {percent}%",
+  "@profileCompletion": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "quietBaselineStep": "Step 1: 30s quiet baseline (keep fridge on)",
+  "baselineLocked": "Baseline locked at {powerWithUnit} (flat within {toleranceWithUnit})",
+  "@baselineLocked": {
+    "placeholders": {
+      "powerWithUnit": {},
+      "toleranceWithUnit": {}
+    }
+  },
+  "baselineInstructions": "Turn off switchable loads and capture steady baseline",
+  "recording": "Recording…",
+  "startThirtySeconds": "Start 30s",
+  "selectCalibrateAppliances": "Step 2: Select & calibrate home appliances",
+  "calibratedPower": "Calibrated: {powerWithUnit} · PF {factor} (+25 points)",
+  "@calibratedPower": {
+    "placeholders": {
+      "powerWithUnit": {},
+      "factor": {}
+    }
+  },
+  "applianceCaptureInstructions": "Switch ON when prompted, hold steady, then switch OFF",
+  "capturing": "Capturing…",
+  "capture": "Capture",
+  "recalibrate": "Recalibrate",
+  "saveSetupToHome": "Save setup to my home",
+  "savedAppliances": "Saved {count} appliances.",
+  "@savedAppliances": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveFailed": "Save failed: {message}",
+  "@saveFailed": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "distributionCompany": "Distribution company: {area}",
+  "@distributionCompany": {
+    "placeholders": {
+      "area": {}
+    }
+  },
+  "categoryPowerOutage": "Power outage",
+  "categoryVoltage": "Voltage",
+  "categoryFlickering": "Flickering",
+  "categoryBilling": "Billing",
+  "categoryDamagedMeter": "Damaged meter",
+  "categoryDeviceProblem": "Device problem",
+  "categoryMeterIssue": "Meter issue",
+  "statusFixed": "Fixed",
+  "areaNorthCairo": "North Cairo",
+  "areaSouthCairo": "South Cairo",
+  "areaAlexandria": "Alexandria",
+  "areaCanal": "Canal",
+  "areaNorthDelta": "North Delta",
+  "areaSouthDelta": "South Delta",
+  "areaAlBehira": "Al Behira",
+  "areaMiddleEgypt": "Middle Egypt",
+  "areaUpperEgypt": "Upper Egypt",
+  "roleResident": "Resident",
+  "roleTechnician": "Technician",
+  "roleAdmin": "Administrator",
+  "priorityHigh": "High",
+  "priorityMedium": "Medium",
+  "priorityLow": "Low",
+  "applianceFridge": "Fridge",
+  "applianceKettle": "Kettle",
+  "applianceWashingMachine": "Washing machine",
+  "applianceElectricStove": "Electric stove",
+  "applianceInverterAc": "Inverter AC",
+  "applianceKindSingle": "Single-state",
+  "applianceKindMultiState": "Multi-state",
+  "applianceKindVariable": "Variable",
+  "recommendationEveningTitle": "Elevated evening consumption",
+  "recommendationEveningReason": "Your monitored circuit showed higher consumption than its recent baseline during the evening.",
+  "recommendationEveningAction": "Check whether unnecessary equipment was left running and switch it off if it is not needed.",
+  "recommendationOvernightTitle": "Overnight standby load detected",
+  "recommendationOvernightReason": "Sustained current draw was observed between 00:00 and 05:00 when the area would normally be expected to be inactive.",
+  "recommendationOvernightAction": "Identify devices that remain powered overnight and unplug or switch them off when not needed.",
+  "recommendationMorningTitle": "Repeated morning peak",
+  "recommendationMorningReason": "Consumption repeatedly peaks between 07:00 and 09:00 across recent days.",
+  "recommendationMorningAction": "Stagger high-power appliances by a few minutes to reduce simultaneous load.",
+  "recommendationEveningBaseline": "{percent}% vs 7-day evening average",
+  "@recommendationEveningBaseline": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "recommendationOvernightBaseline": "Overnight load: {currentWithUnit}",
+  "@recommendationOvernightBaseline": {
+    "placeholders": {
+      "currentWithUnit": {}
+    }
+  },
+  "recommendationMorningBaseline": "Peak cluster on {count} of the last 5 mornings",
+  "@recommendationMorningBaseline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "demoComplaintBillTitle": "Unexpected bill increase",
+  "demoComplaintBillDescription": "My latest statement shows a significant increase compared with the previous month without a clear explanation.",
+  "demoComplaintBillResponse": "We are reviewing your account and will respond within 3 working days.",
+  "demoComplaintMeterTitle": "Meter display intermittent",
+  "demoComplaintMeterDescription": "The outdoor meter display goes blank for several hours at a time.",
+  "demoComplaintMeterResponse": "A technician replaced the display module. Please confirm the issue is resolved.",
+  "demoComplaintMeterNote": "Display module replaced on site.",
+  "complaintPhotoLimit": "A complaint can hold up to {max} photos.",
+  "@complaintPhotoLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

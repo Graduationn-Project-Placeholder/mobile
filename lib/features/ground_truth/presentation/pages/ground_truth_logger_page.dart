@@ -2,8 +2,11 @@ import 'dart:io';
 
 import 'package:csv/csv.dart';
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
+import '../../../../core/utils/app_formatters.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 
 /// Ground-truth event logger (design milestone 1: no accuracy number without
@@ -14,7 +17,8 @@ class GroundTruthLoggerPage extends ConsumerStatefulWidget {
   const GroundTruthLoggerPage({super.key});
 
   @override
-  ConsumerState<GroundTruthLoggerPage> createState() => _GroundTruthLoggerPageState();
+  ConsumerState<GroundTruthLoggerPage> createState() =>
+      _GroundTruthLoggerPageState();
 }
 
 class _GroundTruthLoggerPageState extends ConsumerState<GroundTruthLoggerPage> {
@@ -53,15 +57,16 @@ class _GroundTruthLoggerPageState extends ConsumerState<GroundTruthLoggerPage> {
   }
 
   Future<void> _logEvent(String action) async {
+    final l10n = AppLocalizations.of(context)!;
     if (_selectedApplianceId == null || _deviceId == null) return;
     final app = _appliances.firstWhere(
       (a) => a['id'] == _selectedApplianceId,
-      orElse: () => {'id': 'unknown', 'name': 'Appliance'},
+      orElse: () => {'id': 'unknown', 'name': l10n.assignedAppliance},
     );
     final ts = DateTime.now();
     setState(() {
       _events.insert(0, {
-        'appliance': (app['name'] as String?) ?? 'Appliance',
+        'appliance': (app['name'] as String?) ?? l10n.assignedAppliance,
         'action': action,
         'ts': ts.toUtc().toIso8601String(),
       });
@@ -76,11 +81,12 @@ class _GroundTruthLoggerPageState extends ConsumerState<GroundTruthLoggerPage> {
           );
     } catch (e) {
       if (!mounted) return;
-      setState(() => _message = 'Saved locally only: $e');
+      setState(() => _message = l10n.savedLocallyOnly(e.toString()));
     }
   }
 
   Future<void> _exportCsv() async {
+    final l10n = AppLocalizations.of(context)!;
     try {
       final repo = ref.read(ecoWattRepositoryProvider);
       final rows = _deviceId == null
@@ -88,24 +94,26 @@ class _GroundTruthLoggerPageState extends ConsumerState<GroundTruthLoggerPage> {
           : await repo.fetchGroundTruthEvents(deviceId: _deviceId!);
       final csvRows = <List<dynamic>>[
         ['appliance_id', 'action', 'client_timestamp'],
-        for (final r in rows) [r['appliance_id'], r['action'], r['client_timestamp']],
+        for (final r in rows)
+          [r['appliance_id'], r['action'], r['client_timestamp']],
       ];
       final dir = await getApplicationDocumentsDirectory();
       final file = File('${dir.path}/ground_truth_events.csv');
       await file.writeAsString(const ListToCsvConverter().convert(csvRows));
       if (!mounted) return;
-      setState(() => _message = 'CSV saved: ${file.path}');
+      setState(() => _message = l10n.csvSaved(file.path));
     } catch (e) {
       if (!mounted) return;
-      setState(() => _message = 'CSV export failed: $e');
+      setState(() => _message = l10n.csvExportFailed(e.toString()));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ground Truth Event Logger'),
+        title: Text(l10n.groundTruthEventLogger),
         actions: [
           IconButton(icon: const Icon(Icons.download), onPressed: _exportCsv),
         ],
@@ -113,67 +121,85 @@ class _GroundTruthLoggerPageState extends ConsumerState<GroundTruthLoggerPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : (_deviceId == null || _appliances.isEmpty)
-              ? const Center(
+              ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text('Pair a meter and calibrate appliances first.',
+                    padding: const EdgeInsets.all(24),
+                    child: Text(l10n.pairAndCalibrateFirst,
                         textAlign: TextAlign.center),
                   ),
                 )
               : Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedApplianceId,
-                  decoration: const InputDecoration(labelText: 'Appliance'),
-                  items: _appliances
-                      .map((a) => DropdownMenuItem(
-                            value: a['id'] as String,
-                            child: Text((a['name'] as String?) ?? 'Appliance'),
-                          ))
-                      .toList(),
-                  onChanged: (v) => setState(() => _selectedApplianceId = v),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () => _logEvent('ON'),
-                        child: const Text('Mark ON'),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DropdownButtonFormField<String>(
+                        initialValue: _selectedApplianceId,
+                        decoration:
+                            InputDecoration(labelText: l10n.assignedAppliance),
+                        items: _appliances
+                            .map((a) => DropdownMenuItem(
+                                  value: a['id'] as String,
+                                  child: Text(
+                                    l10n.applianceLabel(
+                                      (a['name'] as String?) ??
+                                          l10n.assignedAppliance,
+                                    ),
+                                  ),
+                                ))
+                            .toList(),
+                        onChanged: (v) =>
+                            setState(() => _selectedApplianceId = v),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => _logEvent('OFF'),
-                        child: const Text('Mark OFF'),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () => _logEvent('ON'),
+                              child: Text(l10n.markOn),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => _logEvent('OFF'),
+                              child: Text(l10n.markOff),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
-                if (_message != null) ...[
-                  const SizedBox(height: 8),
-                  Text(_message!),
-                ],
-                const SizedBox(height: 16),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: _events.length,
-                    itemBuilder: (context, i) {
-                      final ev = _events[i];
-                      return ListTile(
-                        title: Text('${ev['appliance']} -> ${ev['action']}'),
-                        subtitle: Text(ev['ts'] ?? ''),
-                      );
-                    },
+                      if (_message != null) ...[
+                        const SizedBox(height: 8),
+                        Text(_message!),
+                      ],
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: _events.length,
+                          itemBuilder: (context, i) {
+                            final ev = _events[i];
+                            return ListTile(
+                              title: Text(l10n.applianceAction(
+                                l10n.applianceLabel(ev['appliance'] ?? ''),
+                                ev['action'] == 'ON'
+                                    ? l10n.markOn
+                                    : l10n.markOff,
+                              )),
+                              subtitle: Text(
+                                AppFormatters.date(
+                                  context,
+                                  DateTime.parse(ev['ts']!),
+                                  style: AppDateStyle.dateTime,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-            ),
     );
   }
 }

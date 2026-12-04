@@ -1,4 +1,5 @@
 import '../config/app_config.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 
 /// Handoff item 12: a complaint carries at most 3 photos.
 ///
@@ -30,5 +31,6 @@ class ComplaintPhotos {
   }
 
   /// The sentence shown when the cap is reached.
-  static String get limitMessage => 'A complaint can hold up to $max photos.';
+  static String limitMessage(AppLocalizations l10n) =>
+      l10n.complaintPhotoLimit(max);
 }

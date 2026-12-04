@@ -1,9 +1,11 @@
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/config/data_source.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../../../../core/widgets/sample_data_badge.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -13,18 +15,20 @@ class AdminDashboardPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final profile = ref.watch(authStateProvider).valueOrNull;
+    final profileName = profile?.fullName;
 
     final _repo = ref.watch(ecoWattRepositoryProvider);
     final _complaintsRepo = ref.watch(complaintsRepositoryProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Admin dashboard'),
+        title: Text(l10n.adminDashboard),
         actions: [
           IconButton(
             icon: const Icon(Icons.person_outline),
             onPressed: () => context.go('/profile'),
-            tooltip: 'Profile',
+            tooltip: l10n.profile,
           ),
         ],
       ),
@@ -32,7 +36,13 @@ class AdminDashboardPage extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Welcome, ${profile?.fullName ?? 'Administrator'}',
+            l10n.adminProfileWelcome(
+              profileName == null
+                  ? l10n.administrator
+                  : AppConfig.isDemoMode
+                      ? l10n.localizedDemoName(profileName)
+                      : profileName,
+            ),
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -47,8 +57,8 @@ class AdminDashboardPage extends ConsumerWidget {
               Expanded(
                 child: Text(
                   DataSourceConfig.adminMetrics == DataSource.sample
-                      ? 'Sample statistics — not production figures.'
-                      : 'System overview based on available data.',
+                      ? l10n.sampleStatisticsNote
+                      : l10n.systemOverviewNote,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.textSecondaryLight,
                       ),
@@ -67,18 +77,30 @@ class AdminDashboardPage extends ConsumerWidget {
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
                 childAspectRatio: 1.3,
-                children: const [
-                  _AdminMetric(label: 'Active devices', value: '1', icon: Icons.sensors),
-                  _AdminMetric(label: 'Open complaints', value: '1', icon: Icons.report_problem),
-                  _AdminMetric(label: 'Recommendations', value: '3', icon: Icons.lightbulb),
-                  _AdminMetric(label: 'High-consumption events', value: '1', icon: Icons.warning_amber),
+                children: [
+                  _AdminMetric(
+                      label: l10n.activeDevices,
+                      value: '1',
+                      icon: Icons.sensors),
+                  _AdminMetric(
+                      label: l10n.openComplaints,
+                      value: '1',
+                      icon: Icons.report_problem),
+                  _AdminMetric(
+                      label: l10n.recommendations,
+                      value: '3',
+                      icon: Icons.lightbulb),
+                  _AdminMetric(
+                      label: l10n.highConsumptionEvents,
+                      value: '1',
+                      icon: Icons.warning_amber),
                 ],
               );
             },
           ),
           const SizedBox(height: 24),
           Text(
-            'Management',
+            l10n.management,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -88,40 +110,39 @@ class AdminDashboardPage extends ConsumerWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.report_problem, color: AppColors.teal),
-                  title: const Text('Complaint management'),
-                  subtitle: const Text('Review, assign, and resolve complaints'),
+                  leading:
+                      const Icon(Icons.report_problem, color: AppColors.teal),
+                  title: Text(l10n.complaintManagement),
+                  subtitle: Text(l10n.reviewAssignResolveComplaints),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/admin/complaints'),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.people_outline, color: AppColors.navy),
-                  title: const Text('Users'),
-                  subtitle: const Text('View registered profiles (read-only in demo)'),
+                  leading:
+                      const Icon(Icons.people_outline, color: AppColors.navy),
+                  title: Text(l10n.users),
+                  subtitle: Text(l10n.viewRegisteredProfilesDemo),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'User management requires a live Supabase project with admin RLS policies.',
-                        ),
+                      SnackBar(
+                        content: Text(l10n.userManagementLiveOnly),
                       ),
                     );
                   },
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.download_outlined, color: AppColors.green),
-                  title: const Text('Export reports'),
-                  subtitle: const Text('CSV export of permitted datasets'),
+                  leading: const Icon(Icons.download_outlined,
+                      color: AppColors.green),
+                  title: Text(l10n.exportReports),
+                  subtitle: Text(l10n.csvExportPermitted),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'CSV export is available when live data is connected.',
-                        ),
+                      SnackBar(
+                        content: Text(l10n.csvExportLiveOnly),
                       ),
                     );
                   },

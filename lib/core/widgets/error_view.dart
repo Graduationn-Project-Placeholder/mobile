@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 
 class ErrorView extends StatelessWidget {
@@ -15,6 +16,7 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -33,7 +35,7 @@ class ErrorView extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
+                label: Text(l10n.retry),
               ),
             ],
           ],

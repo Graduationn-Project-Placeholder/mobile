@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/app_formatters.dart';
 
 /// Single telemetry sample from an IoT device.
 ///
@@ -70,15 +71,27 @@ class TelemetryReading extends Equatable {
 
   String get currentDisplay {
     if (currentAmps == null) return '—';
-    return '${currentAmps!.toStringAsFixed(2)} ${AppConstants.unitAmps}';
+    return AppFormatters.numberWithUnit(
+      currentAmps!,
+      AppConstants.unitAmps,
+      fractionDigits: 2,
+    );
   }
 
   String get powerDisplay {
     if (powerWatts == null) return '—';
     if (powerWatts! >= 1000) {
-      return '${(powerWatts! / 1000).toStringAsFixed(2)} ${AppConstants.unitKilowatts}';
+      return AppFormatters.numberWithUnit(
+        powerWatts! / 1000,
+        AppConstants.unitKilowatts,
+        fractionDigits: 2,
+      );
     }
-    return '${powerWatts!.toStringAsFixed(1)} ${AppConstants.unitWatts}';
+    return AppFormatters.numberWithUnit(
+      powerWatts!,
+      AppConstants.unitWatts,
+      fractionDigits: 1,
+    );
   }
 
   @override

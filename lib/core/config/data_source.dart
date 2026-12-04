@@ -1,4 +1,5 @@
 import 'app_config.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 
 enum DataSource { sample, live, unavailable }
 
@@ -47,35 +48,35 @@ class DataSourceConfig {
   static bool get isHybridMode =>
       authIsLive && anySampleDataInUse && !AppConfig.isDemoModeForced;
 
-  static String bannerMessage() {
+  static String bannerMessage(AppLocalizations l10n) {
     if (isFullDemo) {
-      return 'Demonstration mode: sample data only. Configure SUPABASE_URL and SUPABASE_ANON_KEY for live mode.';
+      return l10n.demoBannerMessage;
     }
     if (isHybridMode) {
-      return 'Hybrid mode: live data active on verified domains; unverified domains use sample data.';
+      return l10n.hybridBannerMessage;
     }
     return '';
   }
 
-  static String shortLabel(DataSource source) {
+  static String shortLabel(DataSource source, AppLocalizations l10n) {
     switch (source) {
       case DataSource.sample:
-        return 'SAMPLE';
+        return l10n.sampleDataLabel;
       case DataSource.live:
-        return 'LIVE';
+        return l10n.liveDataLabel;
       case DataSource.unavailable:
-        return 'N/A';
+        return l10n.unavailableShortLabel;
     }
   }
 
-  static String explanation(DataSource source) {
+  static String explanation(DataSource source, AppLocalizations l10n) {
     switch (source) {
       case DataSource.sample:
-        return 'Showing sample data. Readings here are illustrative.';
+        return l10n.sampleDataExplanation;
       case DataSource.live:
-        return 'Showing live data from your home.';
+        return l10n.liveDataExplanation;
       case DataSource.unavailable:
-        return 'Live data is unavailable right now.';
+        return l10n.unavailableDataExplanation;
     }
   }
 }

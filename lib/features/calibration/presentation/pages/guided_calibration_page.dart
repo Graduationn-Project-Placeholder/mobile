@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_formatters.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 
 class GuidedCalibrationPage extends ConsumerStatefulWidget {
   const GuidedCalibrationPage({super.key});
 
   @override
-  ConsumerState<GuidedCalibrationPage> createState() => _GuidedCalibrationPageState();
+  ConsumerState<GuidedCalibrationPage> createState() =>
+      _GuidedCalibrationPageState();
 }
 
 class _GuidedCalibrationPageState extends ConsumerState<GuidedCalibrationPage> {
@@ -27,6 +31,7 @@ class _GuidedCalibrationPageState extends ConsumerState<GuidedCalibrationPage> {
   /// its OFF + ON states under this calibration and awards the 25 setup points
   /// once per appliance.
   Future<void> _saveAll() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _saving = true;
       _saveMessage = null;
@@ -35,13 +40,13 @@ class _GuidedCalibrationPageState extends ConsumerState<GuidedCalibrationPage> {
       final repo = ref.read(ecoWattRepositoryProvider);
       final homes = await repo.fetchMyHomes();
       if (homes.isEmpty) {
-        setState(() => _saveMessage = 'Pair a meter first.');
+        setState(() => _saveMessage = l10n.pairMeterFirst);
         return;
       }
       final homeId = homes.first['id'] as String;
       final devices = await repo.fetchDevices(homeId);
       if (devices.isEmpty) {
-        setState(() => _saveMessage = 'Pair a meter first.');
+        setState(() => _saveMessage = l10n.pairMeterFirst);
         return;
       }
       final deviceId = devices.first['id'] as String;
@@ -67,21 +72,51 @@ class _GuidedCalibrationPageState extends ConsumerState<GuidedCalibrationPage> {
         saved++;
       }
       if (!mounted) return;
-      setState(() => _saveMessage = 'Saved $saved appliances.');
+      setState(() => _saveMessage = l10n.savedAppliances(saved));
     } catch (e) {
       if (!mounted) return;
-      setState(() => _saveMessage = 'Save failed: $e');
+      setState(() => _saveMessage = l10n.saveFailed(e.toString()));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
   final List<Map<String, dynamic>> _catalog = const [
-    {'name': 'Fridge', 'kind': 'single', 'watts': 140.0, 'var': 95.0, 'pf': 0.82},
-    {'name': 'Kettle', 'kind': 'single', 'watts': 1850.0, 'var': 30.0, 'pf': 0.99},
-    {'name': 'Washing Machine', 'kind': 'multi_state', 'watts': 480.0, 'var': 210.0, 'pf': 0.78},
-    {'name': 'Electric Stove', 'kind': 'single', 'watts': 2100.0, 'var': 20.0, 'pf': 0.99},
-    {'name': 'Inverter AC', 'kind': 'variable', 'watts': 950.0, 'var': 320.0, 'pf': 0.88},
+    {
+      'name': 'Fridge',
+      'kind': 'single',
+      'watts': 140.0,
+      'var': 95.0,
+      'pf': 0.82
+    },
+    {
+      'name': 'Kettle',
+      'kind': 'single',
+      'watts': 1850.0,
+      'var': 30.0,
+      'pf': 0.99
+    },
+    {
+      'name': 'Washing Machine',
+      'kind': 'multi_state',
+      'watts': 480.0,
+      'var': 210.0,
+      'pf': 0.78
+    },
+    {
+      'name': 'Electric Stove',
+      'kind': 'single',
+      'watts': 2100.0,
+      'var': 20.0,
+      'pf': 0.99
+    },
+    {
+      'name': 'Inverter AC',
+      'kind': 'variable',
+      'watts': 950.0,
+      'var': 320.0,
+      'pf': 0.88
+    },
   ];
 
   double get _progress {
@@ -120,15 +155,20 @@ class _GuidedCalibrationPageState extends ConsumerState<GuidedCalibrationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Guided Appliance Setup')),
+      appBar: AppBar(title: Text(l10n.guidedSetupTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Profile Completion: ${(_progress * 100).round()}%',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+          Text(l10n.profileCompletion((_progress * 100).round()),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
-          LinearProgressIndicator(value: _progress, minHeight: 8, color: AppColors.teal),
+          LinearProgressIndicator(
+              value: _progress, minHeight: 8, color: AppColors.teal),
           const SizedBox(height: 20),
           Card(
             child: ListTile(
@@ -136,19 +176,37 @@ class _GuidedCalibrationPageState extends ConsumerState<GuidedCalibrationPage> {
                 _baselineCaptured ? Icons.check_circle : Icons.tune,
                 color: _baselineCaptured ? AppColors.green : AppColors.amber,
               ),
-              title: const Text('Step 1: 30s Quiet Baseline (Keep Fridge On)'),
+              title: Text(l10n.quietBaselineStep),
               subtitle: Text(_baselineCaptured
-                  ? 'Baseline locked at ${_pBase.toStringAsFixed(1)} W (flat within ±15 W)'
-                  : 'Turn off switchable loads and capture steady baseline'),
+                  ? l10n.baselineLocked(
+                      AppFormatters.numberWithUnit(
+                        _pBase,
+                        AppConstants.unitWatts,
+                        fractionDigits: 1,
+                      ),
+                      AppFormatters.numberWithUnit(
+                        15,
+                        AppConstants.unitWatts,
+                        prefix: '±',
+                      ),
+                    )
+                  : l10n.baselineInstructions),
               trailing: ElevatedButton(
                 onPressed: _activeRecording != null ? null : _recordBaseline,
-                child: Text(_activeRecording == 'baseline' ? 'Recording...' : 'Start 30s'),
+                child: Text(
+                  _activeRecording == 'baseline'
+                      ? l10n.recording
+                      : l10n.startThirtySeconds,
+                ),
               ),
             ),
           ),
           const SizedBox(height: 16),
-          Text('Step 2: Select & Calibrate Home Appliances',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+          Text(l10n.selectCalibrateAppliances,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -156,7 +214,7 @@ class _GuidedCalibrationPageState extends ConsumerState<GuidedCalibrationPage> {
               final name = item['name'] as String;
               final chosen = _selected.contains(name);
               return FilterChip(
-                label: Text(name),
+                label: Text(l10n.applianceLabel(name)),
                 selected: chosen,
                 onSelected: (v) {
                   setState(() {
@@ -181,15 +239,29 @@ class _GuidedCalibrationPageState extends ConsumerState<GuidedCalibrationPage> {
                   sig != null ? Icons.check_circle : Icons.bolt,
                   color: sig != null ? AppColors.green : AppColors.navy,
                 ),
-                title: Text('$name (${item['kind']})'),
+                title: Text(
+                  '${l10n.applianceLabel(name)} '
+                  '(${l10n.applianceKindLabel(item['kind'] as String)})',
+                ),
                 subtitle: Text(sig != null
-                    ? 'Calibrated: ${sig['active_power_w']} W · PF ${sig['power_factor']} (+25 pts)'
-                    : 'Switch ON when prompted, hold steady, then switch OFF'),
+                    ? l10n.calibratedPower(
+                        AppFormatters.numberWithUnit(
+                          sig['active_power_w'] as num,
+                          AppConstants.unitWatts,
+                          fractionDigits: 1,
+                        ),
+                        '${sig['power_factor']}',
+                      )
+                    : l10n.applianceCaptureInstructions),
                 trailing: ElevatedButton(
                   onPressed: !_baselineCaptured || _activeRecording != null
                       ? null
                       : () => _recordAppliance(item),
-                  child: Text(_activeRecording == name ? 'Capturing...' : (sig != null ? 'Recalibrate' : 'Capture')),
+                  child: Text(
+                    _activeRecording == name
+                        ? l10n.capturing
+                        : (sig != null ? l10n.recalibrate : l10n.capture),
+                  ),
                 ),
               ),
             );
@@ -198,14 +270,18 @@ class _GuidedCalibrationPageState extends ConsumerState<GuidedCalibrationPage> {
           ElevatedButton.icon(
             onPressed: (_saving || _captured.isEmpty) ? null : _saveAll,
             icon: const Icon(Icons.save),
-            label: Text(_saving ? 'Saving...' : 'Save setup to my home'),
+            label: Text(_saving ? l10n.saving : l10n.saveSetupToHome),
           ),
           if (_saveMessage != null) ...[
             const SizedBox(height: 8),
             Text(_saveMessage!),
           ],
           const SizedBox(height: 12),
-          Text('Distribution Company: ${AppConstants.distributionAreas.first}',
+          Text(
+              l10n.distributionCompany(
+                l10n.distributionAreaLabel(
+                    AppConstants.distributionAreas.first),
+              ),
               style: Theme.of(context).textTheme.bodySmall),
         ],
       ),

@@ -1,63 +1,83 @@
+import 'package:ecowatt/l10n/app_localizations.dart';
+
 /// Form and input validators used across the app.
 class Validators {
   Validators._();
 
-  static String? email(String? value) {
+  static String? email(String? value, AppLocalizations l10n) {
     if (value == null || value.trim().isEmpty) {
-      return 'Email is required';
+      return l10n.emailRequired;
     }
     final emailRegex = RegExp(
       r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
     );
     if (!emailRegex.hasMatch(value.trim())) {
-      return 'Enter a valid email address';
+      return l10n.validEmail;
     }
     return null;
   }
 
-  static String? password(String? value) {
+  static String? password(String? value, AppLocalizations l10n) {
     if (value == null || value.isEmpty) {
-      return 'Password is required';
+      return l10n.passwordRequired;
     }
     if (value.length < 8) {
-      return 'Password must be at least 8 characters';
+      return l10n.passwordMinLength;
     }
     if (!RegExp(r'[A-Za-z]').hasMatch(value)) {
-      return 'Password must contain at least one letter';
+      return l10n.passwordLetter;
     }
     if (!RegExp(r'[0-9]').hasMatch(value)) {
-      return 'Password must contain at least one number';
+      return l10n.passwordNumber;
     }
     return null;
   }
 
-  static String? confirmPassword(String? value, String original) {
+  static String? confirmPassword(
+    String? value,
+    String original,
+    AppLocalizations l10n,
+  ) {
     if (value == null || value.isEmpty) {
-      return 'Please confirm your password';
+      return l10n.confirmPasswordRequired;
     }
     if (value != original) {
-      return 'Passwords do not match';
+      return l10n.passwordMismatch;
     }
     return null;
   }
 
-  static String? required(String? value, {String field = 'This field'}) {
+  static String? required(
+    String? value, {
+    required String field,
+    required AppLocalizations l10n,
+  }) {
     if (value == null || value.trim().isEmpty) {
-      return '$field is required';
+      return l10n.fieldRequired(field);
     }
     return null;
   }
 
-  static String? minLength(String? value, int min, {String field = 'This field'}) {
+  static String? minLength(
+    String? value,
+    int min, {
+    required String field,
+    required AppLocalizations l10n,
+  }) {
     if (value == null || value.trim().length < min) {
-      return '$field must be at least $min characters';
+      return l10n.fieldMinLength(field, min);
     }
     return null;
   }
 
-  static String? maxLength(String? value, int max, {String field = 'This field'}) {
+  static String? maxLength(
+    String? value,
+    int max, {
+    required String field,
+    required AppLocalizations l10n,
+  }) {
     if (value != null && value.length > max) {
-      return '$field must be at most $max characters';
+      return l10n.fieldMaxLength(field, max);
     }
     return null;
   }

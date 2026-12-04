@@ -1,8 +1,10 @@
 import 'package:ecowatt/core/config/app_config.dart';
 import 'package:ecowatt/core/utils/complaint_photos.dart';
+import 'package:ecowatt/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  final l10n = AppLocalizationsEn();
   group('complaint photo cap', () {
     test('the cap is 3', () {
       expect(ComplaintPhotos.max, 3);
@@ -40,7 +42,10 @@ void main() {
     });
 
     test('the limit message names the number', () {
-      expect(ComplaintPhotos.limitMessage, 'A complaint can hold up to 3 photos.');
+      expect(
+        ComplaintPhotos.limitMessage(l10n),
+        'A complaint can hold up to 3 photos.',
+      );
     });
   });
 }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 
 /// Pair a new meter with a home. Shows the one-time device token the firmware
@@ -14,8 +16,8 @@ class PairingPage extends ConsumerStatefulWidget {
 }
 
 class _PairingPageState extends ConsumerState<PairingPage> {
-  final _homeNameController = TextEditingController(text: 'My Home');
-  final _deviceNameController = TextEditingController(text: 'Main meter');
+  final _homeNameController = TextEditingController();
+  final _deviceNameController = TextEditingController();
   static const _areas = [
     'North Cairo', 'South Cairo', 'Alexandria', 'Canal', 'North Delta',
     'South Delta', 'Al Behira', 'Middle Egypt', 'Upper Egypt',
@@ -24,8 +26,20 @@ class _PairingPageState extends ConsumerState<PairingPage> {
   Map<String, dynamic>? _paired;
   bool _busy = false;
   String? _error;
+  bool _localizedDefaultsSet = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_localizedDefaultsSet) return;
+    final l10n = AppLocalizations.of(context)!;
+    _homeNameController.text = l10n.myHome;
+    _deviceNameController.text = l10n.mainMeter;
+    _localizedDefaultsSet = true;
+  }
 
   Future<void> _pair() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _busy = true;
       _error = null;
@@ -35,12 +49,12 @@ class _PairingPageState extends ConsumerState<PairingPage> {
       var homes = await repo.fetchMyHomes();
       if (homes.isEmpty) {
         if (_area == null) {
-          setState(() => _error = 'Choose your distribution area first.');
+          setState(() => _error = l10n.chooseDistributionArea);
           return;
         }
         final created = await repo.createHome(
           name: _homeNameController.text.trim().isEmpty
-              ? 'My Home'
+              ? l10n.myHome
               : _homeNameController.text.trim(),
           distributionArea: _area!,
         );
@@ -50,7 +64,7 @@ class _PairingPageState extends ConsumerState<PairingPage> {
       final res = await repo.pairDevice(
         homeId: homeId,
         name: _deviceNameController.text.trim().isEmpty
-            ? 'Main meter'
+            ? l10n.mainMeter
             : _deviceNameController.text.trim(),
       );
       if (!mounted) return;
@@ -65,41 +79,48 @@ class _PairingPageState extends ConsumerState<PairingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final token = _paired?['plaintext_token'] as String?;
     final wifi = _paired?['wifi_qr_payload'] as String?;
     return Scaffold(
-      appBar: AppBar(title: const Text('Pair a Meter')),
+      appBar: AppBar(title: Text(l10n.pairMeter)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           if (_paired == null) ...[
-            const Text(
-              'Connect your EcoWatt meter. If this is your first home, it is created for you.',
+            Text(
+              l10n.connectMeterFirstHome,
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _homeNameController,
-              decoration: const InputDecoration(labelText: 'Home name'),
+              decoration: InputDecoration(labelText: l10n.homeName),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: _area,
-              decoration: const InputDecoration(
-                labelText: 'Distribution area (needed for your first home)',
+              decoration: InputDecoration(
+                labelText: l10n.distributionAreaFirstHome,
               ),
-              items: [for (final a in _areas) DropdownMenuItem(value: a, child: Text(a))],
+              items: [
+                for (final a in _areas)
+                  DropdownMenuItem(
+                    value: a,
+                    child: Text(l10n.distributionAreaLabel(a)),
+                  ),
+              ],
               onChanged: (v) => setState(() => _area = v),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _deviceNameController,
-              decoration: const InputDecoration(labelText: 'Meter name'),
+              decoration: InputDecoration(labelText: l10n.meterName),
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
               onPressed: _busy ? null : _pair,
               icon: const Icon(Icons.link),
-              label: Text(_busy ? 'Pairing...' : 'Pair meter'),
+              label: Text(_busy ? l10n.pairing : l10n.pairMeter),
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
@@ -108,8 +129,8 @@ class _PairingPageState extends ConsumerState<PairingPage> {
           ] else ...[
             const Icon(Icons.check_circle, color: AppColors.green, size: 48),
             const SizedBox(height: 12),
-            const Text(
-              'Meter paired. Enter this one-time token on the meter setup page. It is shown only now:',
+            Text(
+              l10n.meterPairedInstructions,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -124,7 +145,7 @@ class _PairingPageState extends ConsumerState<PairingPage> {
                       : () {
                           Clipboard.setData(ClipboardData(text: token));
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Token copied')),
+                            SnackBar(content: Text(l10n.tokenCopied)),
                           );
                         },
                 ),
@@ -132,11 +153,11 @@ class _PairingPageState extends ConsumerState<PairingPage> {
             ),
             if (wifi != null && wifi.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text('Wi-Fi setup payload: $wifi'),
+              Text(l10n.wifiSetupPayload(wifi)),
             ],
             const SizedBox(height: 16),
-            const Text(
-              'Next: power the meter, join its setup network, paste the token. Readings appear on the dashboard within a minute.',
+            Text(
+              l10n.meterNextSteps,
             ),
           ],
         ],

@@ -1,14 +1,16 @@
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/config/data_source.dart';
 import '../../../../core/widgets/sample_data_badge.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../../../../shared/services/demo_data_service.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../shared/models/telemetry_reading.dart';
@@ -19,16 +21,19 @@ class DashboardPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final profile = ref.watch(authStateProvider).valueOrNull;
     final userId = profile?.id ?? 'demo';
     final telemetrySource = DataSourceConfig.telemetry;
     final readings = telemetrySource == DataSource.sample
         ? DemoDataService.generateReadings(userId: userId)
         : <TelemetryReading>[];
-    final recommendations = DataSourceConfig.recommendations == DataSource.sample
-        ? DemoDataService.generateRecommendations(userId)
-        : <Recommendation>[];
+    final recommendations =
+        DataSourceConfig.recommendations == DataSource.sample
+            ? DemoDataService.generateRecommendations(userId)
+            : <Recommendation>[];
 
+    final profileName = profile?.fullName;
     final latest = readings.isNotEmpty ? readings.last : null;
     final isWide = MediaQuery.sizeOf(context).width >= 700;
 
@@ -36,7 +41,7 @@ class DashboardPage extends ConsumerWidget {
     final _complaintsRepo = ref.watch(complaintsRepositoryProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        title: Text(l10n.dashboard),
         actions: [
           if (telemetrySource == DataSource.sample)
             const Padding(
@@ -49,11 +54,11 @@ class DashboardPage extends ConsumerWidget {
           ? EmptyState(
               icon: Icons.sensors_off,
               title: telemetrySource == DataSource.unavailable
-                  ? 'Telemetry unavailable'
-                  : 'No telemetry data',
+                  ? l10n.telemetryUnavailable
+                  : l10n.noTelemetryData,
               subtitle: telemetrySource == DataSource.sample
-                  ? 'Sample generator returned no points.'
-                  : 'Connect a device and enable live telemetry, or run with DEMO_MODE to view sample readings.',
+                  ? l10n.sampleGeneratorEmpty
+                  : l10n.connectDeviceForTelemetry,
             )
           : RefreshIndicator(
               onRefresh: () async {},
@@ -64,14 +69,28 @@ class DashboardPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Hello, ${profile?.fullName ?? 'Resident'}',
+                      l10n.welcomeUser(
+                        profileName == null
+                            ? l10n.resident
+                            : AppConfig.isDemoMode
+                                ? l10n.localizedDemoName(profileName)
+                                : profileName,
+                      ),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Last updated: ${latest != null ? DateFormat.yMMMd().add_Hm().format(latest.measuredAt) : '—'}',
+                      l10n.lastUpdatedAt(
+                        latest != null
+                            ? AppFormatters.date(
+                                context,
+                                latest.measuredAt,
+                                style: AppDateStyle.dateTime,
+                              )
+                            : '—',
+                      ),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: AppColors.textSecondaryLight,
                           ),
@@ -90,40 +109,43 @@ class DashboardPage extends ConsumerWidget {
                           childAspectRatio: 1.4,
                           children: [
                             _KpiCard(
-                              label: 'Current',
+                              label: l10n.current,
                               value: latest?.currentDisplay ?? '—',
                               subtitle: latest?.isCalculated == true
-                                  ? 'Calculated'
-                                  : 'Actual',
+                                  ? l10n.calculated
+                                  : l10n.actual,
                               icon: Icons.electric_bolt,
                               color: AppColors.teal,
                             ),
                             _KpiCard(
-                              label: 'Power',
+                              label: l10n.power,
                               value: latest?.powerDisplay ?? '—',
                               subtitle: latest?.isCalculated == true
-                                  ? 'Est. (PF 0.9)'
-                                  : 'Measured',
+                                  ? l10n.estimatedPowerFactor
+                                  : l10n.measured,
                               icon: Icons.power,
                               color: AppColors.navy,
                             ),
                             _KpiCard(
-                              label: 'Voltage',
+                              label: l10n.voltageLabel,
                               value: latest?.voltageVolts != null
-                                  ? '${latest!.voltageVolts!.toStringAsFixed(0)} V'
+                                  ? AppFormatters.numberWithUnit(
+                                      latest!.voltageVolts!,
+                                      AppConstants.unitVolts,
+                                    )
                                   : '—',
-                              subtitle: 'Assumed / measured',
+                              subtitle: l10n.assumedOrMeasured,
                               icon: Icons.electrical_services,
                               color: AppColors.green,
                             ),
                             _KpiCard(
-                              label: 'Device',
+                              label: l10n.device,
                               value: telemetrySource == DataSource.sample
-                                  ? 'Simulated'
-                                  : 'Online',
+                                  ? l10n.simulated
+                                  : l10n.online,
                               subtitle: telemetrySource == DataSource.sample
-                                  ? 'Not a physical device'
-                                  : 'Live feed',
+                                  ? l10n.notPhysicalDevice
+                                  : l10n.liveFeed,
                               icon: Icons.sensors,
                               color: telemetrySource == DataSource.sample
                                   ? AppColors.amber
@@ -135,14 +157,14 @@ class DashboardPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'Power trend (last 48 h)',
+                      l10n.powerTrendLast48Hours,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Values marked calculated use assumed voltage and power factor.',
+                      l10n.calculatedValuesNote,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: AppColors.textMutedLight,
                           ),
@@ -158,14 +180,15 @@ class DashboardPage extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Recommendations',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
+                          l10n.recommendationsTitle,
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                         ),
                         TextButton(
                           onPressed: () {},
-                          child: const Text('View all'),
+                          child: Text(l10n.viewAll),
                         ),
                       ],
                     ),
@@ -277,7 +300,8 @@ class _PowerChart extends StatelessWidget {
                   reservedSize: 42,
                   getTitlesWidget: (v, m) => Text(
                     '${v.toInt()}',
-                    style: const TextStyle(fontSize: 10, color: AppColors.textMutedLight),
+                    style: const TextStyle(
+                        fontSize: 10, color: AppColors.textMutedLight),
                   ),
                 ),
               ),
@@ -289,14 +313,21 @@ class _PowerChart extends StatelessWidget {
                     final i = v.toInt();
                     if (i < 0 || i >= readings.length) return const SizedBox();
                     return Text(
-                      DateFormat.Hm().format(readings[i].measuredAt),
-                      style: const TextStyle(fontSize: 10, color: AppColors.textMutedLight),
+                      AppFormatters.date(
+                        context,
+                        readings[i].measuredAt,
+                        style: AppDateStyle.time,
+                      ),
+                      style: const TextStyle(
+                          fontSize: 10, color: AppColors.textMutedLight),
                     );
                   },
                 ),
               ),
-              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              topTitles:
+                  const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              rightTitles:
+                  const AxisTitles(sideTitles: SideTitles(showTitles: false)),
             ),
             borderData: FlBorderData(show: false),
             lineBarsData: [
@@ -320,7 +351,11 @@ class _PowerChart extends StatelessWidget {
                     final i = t.x.toInt();
                     final r = readings[i];
                     return LineTooltipItem(
-                      '${r.powerDisplay}\n${DateFormat.MMMd().add_Hm().format(r.measuredAt)}',
+                      '${r.powerDisplay}\n${AppFormatters.date(
+                        context,
+                        r.measuredAt,
+                        style: AppDateStyle.monthDayTime,
+                      )}',
                       const TextStyle(color: Colors.white, fontSize: 12),
                     );
                   }).toList();
@@ -353,6 +388,7 @@ class _RecommendationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -373,14 +409,14 @@ class _RecommendationTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    recommendation.title,
+                    l10n.recommendationTitle(recommendation),
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    recommendation.action,
+                    l10n.recommendationAction(recommendation),
                     style: Theme.of(context).textTheme.bodySmall,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

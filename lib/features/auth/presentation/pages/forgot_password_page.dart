@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../providers/auth_provider.dart';
 
 class ForgotPasswordPage extends ConsumerStatefulWidget {
@@ -51,9 +53,10 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reset password'),
+        title: Text(l10n.resetPassword),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/login'),
@@ -72,22 +75,21 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                             size: 56, color: AppColors.teal),
                         const SizedBox(height: 16),
                         Text(
-                          'Check your inbox',
+                          l10n.checkInbox,
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'If an account exists for ${_emailCtrl.text.trim()}, '
-                          'a password reset link has been sent.',
+                          l10n.resetEmailSentFor(_emailCtrl.text.trim()),
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         const SizedBox(height: 24),
                         ElevatedButton(
                           onPressed: () => context.go('/login'),
-                          child: const Text('Back to login'),
+                          child: Text(l10n.backToLogin),
                         ),
                       ],
                     )
@@ -97,7 +99,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            'Enter the email associated with your account and we will send a reset link.',
+                            l10n.resetPasswordInstructions,
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 24),
@@ -105,15 +107,18 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                             controller: _emailCtrl,
                             keyboardType: TextInputType.emailAddress,
                             autocorrect: false,
-                            decoration: const InputDecoration(
-                              labelText: 'Email',
+                            decoration: InputDecoration(
+                              labelText: l10n.email,
                               prefixIcon: Icon(Icons.email_outlined),
                             ),
-                            validator: Validators.email,
+                            validator: (value) => Validators.email(value, l10n),
                           ),
                           if (_error != null) ...[
                             const SizedBox(height: 12),
-                            Text(_error!, style: const TextStyle(color: AppColors.error)),
+                            Text(
+                              l10n.localizedErrorMessage(_error!),
+                              style: const TextStyle(color: AppColors.error),
+                            ),
                           ],
                           const SizedBox(height: 24),
                           ElevatedButton(
@@ -127,7 +132,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                                       color: Colors.white,
                                     ),
                                   )
-                                : const Text('Send reset link'),
+                                : Text(l10n.sendResetLink),
                           ),
                         ],
                       ),

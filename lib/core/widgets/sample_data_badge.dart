@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import '../config/data_source.dart';
 import '../theme/app_colors.dart';
 
@@ -15,6 +16,7 @@ class SampleDataBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final Color color;
     switch (source) {
       case DataSource.sample:
@@ -29,7 +31,7 @@ class SampleDataBadge extends StatelessWidget {
     }
 
     return Tooltip(
-      message: DataSourceConfig.explanation(source),
+      message: DataSourceConfig.explanation(source, l10n),
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 6 : 10,
@@ -41,7 +43,7 @@ class SampleDataBadge extends StatelessWidget {
           border: Border.all(color: color.withOpacity(0.35)),
         ),
         child: Text(
-          DataSourceConfig.shortLabel(source),
+          DataSourceConfig.shortLabel(source, l10n),
           style: TextStyle(
             fontSize: compact ? 10 : 12,
             fontWeight: FontWeight.w700,
@@ -63,6 +65,7 @@ class SampleDataCaption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (source == DataSource.live) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Row(
@@ -71,7 +74,7 @@ class SampleDataCaption extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              DataSourceConfig.explanation(source),
+              DataSourceConfig.explanation(source, l10n),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppColors.textMutedLight,
                     fontSize: 11,

@@ -1,8 +1,11 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/utils/app_formatters.dart';
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 
 /// Energy history from hourly_summaries (the doc's rule: history reads the
@@ -19,9 +22,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final repo = ref.watch(ecoWattRepositoryProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Energy History')),
+      appBar: AppBar(title: Text(l10n.energyHistory)),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: repo.fetchMyHomes(),
         builder: (context, homesSnap) {
@@ -30,7 +34,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
           }
           final homes = homesSnap.data!;
           if (homes.isEmpty) {
-            return const Center(child: Text('Add a home first.'));
+            return Center(child: Text(l10n.addHomeFirst));
           }
           final homeId = homes.first['id'] as String;
           return FutureBuilder<List<Map<String, dynamic>>>(
@@ -43,38 +47,49 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
               // Fold the hourly rows into one value per day.
               final byDay = <String, double>{};
               for (final r in rows) {
-                final day = DateFormat('yyyy-MM-dd')
-                    .format(DateTime.parse(r['hour_start'] as String).toLocal());
-                byDay[day] = (byDay[day] ?? 0) + ((r['energy_kwh'] as num).toDouble());
+                final day = DateFormat('yyyy-MM-dd').format(
+                    DateTime.parse(r['hour_start'] as String).toLocal());
+                byDay[day] =
+                    (byDay[day] ?? 0) + ((r['energy_kwh'] as num).toDouble());
               }
               final days = byDay.keys.toList()..sort();
               if (days.isEmpty) {
-                return const Center(
+                return Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(24),
                     child: Text(
-                      'No history yet. Hourly summaries appear after the rollup job has run on live data.',
+                      l10n.noHistoryYet,
                       textAlign: TextAlign.center,
                     ),
                   ),
                 );
               }
-              final maxY = byDay.values.fold<double>(0, (a, b) => a > b ? a : b) * 1.2 + 0.5;
+              final maxY =
+                  byDay.values.fold<double>(0, (a, b) => a > b ? a : b) * 1.2 +
+                      0.5;
               final total = byDay.values.fold<double>(0, (a, b) => a + b);
               return ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
                   SegmentedButton<int>(
-                    segments: const [
-                      ButtonSegment(value: 7, label: Text('Week')),
-                      ButtonSegment(value: 30, label: Text('Month')),
-                      ButtonSegment(value: 90, label: Text('3 months')),
+                    segments: [
+                      ButtonSegment(value: 7, label: Text(l10n.week)),
+                      ButtonSegment(value: 30, label: Text(l10n.month)),
+                      ButtonSegment(value: 90, label: Text(l10n.threeMonths)),
                     ],
                     selected: {_days},
                     onSelectionChanged: (s) => setState(() => _days = s.first),
                   ),
                   const SizedBox(height: 16),
-                  Text('${total.toStringAsFixed(1)} kWh over the last $_days days',
+                  Text(
+                      l10n.energyOverLastDays(
+                        AppFormatters.numberWithUnit(
+                          total,
+                          AppConstants.unitKwh,
+                          fractionDigits: 1,
+                        ),
+                        _days,
+                      ),
                       style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 16),
                   SizedBox(
@@ -90,11 +105,18 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                           bottomTitles: AxisTitles(
                             sideTitles: SideTitles(
                               showTitles: true,
-                              interval: (days.length / 7).ceilToDouble().clamp(1, 30),
+                              interval:
+                                  (days.length / 7).ceilToDouble().clamp(1, 30),
                               getTitlesWidget: (v, meta) {
                                 final i = v.toInt();
-                                if (i < 0 || i >= days.length) return const SizedBox.shrink();
-                                return Text(DateFormat('d/M').format(DateTime.parse(days[i])),
+                                if (i < 0 || i >= days.length)
+                                  return const SizedBox.shrink();
+                                return Text(
+                                    AppFormatters.date(
+                                      context,
+                                      DateTime.parse(days[i]),
+                                      style: AppDateStyle.dayMonth,
+                                    ),
                                     style: const TextStyle(fontSize: 9));
                               },
                             ),
@@ -103,7 +125,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                         barGroups: [
                           for (var i = 0; i < days.length; i++)
                             BarChartGroupData(x: i, barRods: [
-                              BarChartRodData(toY: byDay[days[i]]!, color: AppColors.teal, width: 8),
+                              BarChartRodData(
+                                  toY: byDay[days[i]]!,
+                                  color: AppColors.teal,
+                                  width: 8),
                             ]),
                         ],
                       ),

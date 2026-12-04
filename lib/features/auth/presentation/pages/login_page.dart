@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../../../../core/widgets/loading_overlay.dart';
 import '../providers/auth_provider.dart';
 
@@ -40,9 +42,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authStateProvider);
     final error = authState.hasError
-        ? authState.error.toString().replaceFirst('Exception: ', '')
+        ? l10n.localizedErrorMessage(authState.error.toString())
         : null;
 
     return Scaffold(
@@ -71,7 +74,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Smart Digital Governance Platform',
+                          l10n.tagline,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                 color: AppColors.textSecondaryLight,
@@ -83,11 +86,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           keyboardType: TextInputType.emailAddress,
                           autocorrect: false,
                           textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Email',
+                          decoration: InputDecoration(
+                            labelText: l10n.email,
                             prefixIcon: Icon(Icons.email_outlined),
                           ),
-                          validator: Validators.email,
+                          validator: (value) => Validators.email(value, l10n),
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
@@ -96,7 +99,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           textInputAction: TextInputAction.done,
                           onFieldSubmitted: (_) => _submit(),
                           decoration: InputDecoration(
-                            labelText: 'Password',
+                            labelText: l10n.password,
                             prefixIcon: const Icon(Icons.lock_outline),
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -105,13 +108,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               onPressed: () => setState(() => _obscure = !_obscure),
                             ),
                           ),
-                          validator: Validators.password,
+                          validator: (value) => Validators.password(value, l10n),
                         ),
                         Align(
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             onPressed: () => context.push('/forgot-password'),
-                            child: const Text('Forgot password?'),
+                            child: Text(l10n.forgotPassword),
                           ),
                         ),
                         if (error != null) ...[
@@ -140,17 +143,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text('Log in'),
+                              : Text(l10n.login),
                         ),
                         const SizedBox(height: 16),
                         Wrap(
                           alignment: WrapAlignment.center,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Text("Don't have an account?"),
+                            Text(l10n.dontHaveAccount),
                             TextButton(
                               onPressed: () => context.push('/signup'),
-                              child: const Text('Sign up'),
+                              child: Text(l10n.signUp),
                             ),
                           ],
                         ),
@@ -168,8 +171,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Demonstration mode',
+                                Text(
+                                  l10n.demoMode,
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.amber,
@@ -177,9 +180,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Any email/password works for a resident.\n'
-                                  'Use ${AppConfig.demoAdminEmail} / ${AppConfig.demoAdminPassword} for admin.\n'
-                                  'These credentials only work when Supabase is not configured.',
+                                  l10n.demoLoginHelp(
+                                    AppConfig.demoAdminEmail,
+                                    AppConfig.demoAdminPassword,
+                                  ),
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
                               ],
@@ -193,7 +197,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
             ),
           ),
-          if (_submitting) const LoadingOverlay(message: 'Signing in…'),
+          if (_submitting) LoadingOverlay(message: l10n.signingIn),
         ],
       ),
     );

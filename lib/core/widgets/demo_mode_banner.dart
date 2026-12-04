@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import '../config/data_source.dart';
 import '../theme/app_colors.dart';
 
@@ -11,7 +12,9 @@ class DemoModeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final message = DataSourceConfig.bannerMessage();
+    final message = DataSourceConfig.bannerMessage(
+      AppLocalizations.of(context)!,
+    );
     if (message.isEmpty) return const SizedBox.shrink();
 
     final isHybrid = DataSourceConfig.isHybridMode;

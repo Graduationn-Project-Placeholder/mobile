@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/config/data_source.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 
 const _kDistributionAreas = [
-  'North Cairo', 'South Cairo', 'Alexandria', 'Canal',
-  'North Delta', 'South Delta', 'Al Behira', 'Middle Egypt', 'Upper Egypt',
+  'North Cairo',
+  'South Cairo',
+  'Alexandria',
+  'Canal',
+  'North Delta',
+  'South Delta',
+  'Al Behira',
+  'Middle Egypt',
+  'Upper Egypt',
 ];
 
 /// Home settings: name, distribution area, billing cycle day, and the opening
@@ -30,6 +40,7 @@ class _HomeSettingsPageState extends ConsumerState<HomeSettingsPage> {
   String? _message;
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_homeId == null) return;
     setState(() {
       _busy = true;
@@ -49,7 +60,7 @@ class _HomeSettingsPageState extends ConsumerState<HomeSettingsPage> {
         await repo.recordOpeningKwh(homeId: _homeId!, openingKwh: opening);
       }
       if (!mounted) return;
-      setState(() => _message = 'Saved.');
+      setState(() => _message = l10n.saved);
     } catch (e) {
       if (!mounted) return;
       setState(() => _message = e.toString());
@@ -60,9 +71,10 @@ class _HomeSettingsPageState extends ConsumerState<HomeSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final repo = ref.watch(ecoWattRepositoryProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Home Settings')),
+      appBar: AppBar(title: Text(l10n.homeSettings)),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: repo.fetchMyHomes(),
         builder: (context, snap) {
@@ -71,63 +83,74 @@ class _HomeSettingsPageState extends ConsumerState<HomeSettingsPage> {
           }
           final homes = snap.data!;
           if (homes.isEmpty) {
-            return const Center(child: Text('Pair a meter first.'));
+            return Center(child: Text(l10n.pairMeterFirst));
           }
           final home = homes.first;
           _homeId = home['id'] as String;
           if (!_loaded) {
             _loaded = true;
-            _name.text = (home['name'] as String?) ?? '';
+            final homeName = (home['name'] as String?) ?? '';
+            _name.text = DataSourceConfig.isFullDemo
+                ? l10n.localizedDemoName(homeName)
+                : homeName;
             _address.text = (home['address_line'] as String?) ?? '';
             _cycleDay.text = '${home['billing_cycle_start_day'] ?? 1}';
-            _area = (home['distribution_area'] as String?) ?? _kDistributionAreas.first;
+            _area = (home['distribution_area'] as String?) ??
+                _kDistributionAreas.first;
           }
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
               TextField(
                 controller: _name,
-                decoration: const InputDecoration(labelText: 'Home name'),
+                decoration: InputDecoration(labelText: l10n.homeName),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _area,
-                decoration: const InputDecoration(labelText: 'Distribution area'),
+                decoration: InputDecoration(labelText: l10n.distributionArea),
                 items: _kDistributionAreas
-                    .map((a) => DropdownMenuItem(value: a, child: Text(a)))
+                    .map((a) => DropdownMenuItem(
+                          value: a,
+                          child: Text(l10n.distributionAreaLabel(a)),
+                        ))
                     .toList(),
                 onChanged: (v) => setState(() => _area = v),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _address,
-                decoration: const InputDecoration(labelText: 'Address (optional)'),
+                decoration: InputDecoration(labelText: l10n.addressOptional),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _cycleDay,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Billing cycle start day (1-28)'),
+                decoration: InputDecoration(
+                  labelText: l10n.billingCycleStartDay,
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _opening,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Opening meter reading (kWh)',
-                  helperText: 'Only set this on installation day; it anchors this cycle\'s bill.',
+                decoration: InputDecoration(
+                  labelText: l10n.openingMeterReading,
+                  helperText: l10n.openingReadingHelp,
                 ),
               ),
               const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: _busy ? null : _save,
-                child: Text(_busy ? 'Saving...' : 'Save'),
+                child: Text(_busy ? l10n.saving : l10n.save),
               ),
               if (_message != null) ...[
                 const SizedBox(height: 12),
                 Text(_message!,
                     style: TextStyle(
-                        color: _message == 'Saved.' ? AppColors.green : AppColors.amber)),
+                        color: _message == l10n.saved
+                            ? AppColors.green
+                            : AppColors.amber)),
               ],
             ],
           );

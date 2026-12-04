@@ -12,6 +12,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ecowatt/l10n/app_localizations.dart';
+import 'package:ecowatt/l10n/app_localizations_en.dart';
 import 'package:go_router/go_router.dart';
 
 Widget _testApp({
@@ -68,8 +69,8 @@ void main() {
   group('DemoModeBanner', () {
     testWidgets('is visible when sample data is in use', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(body: DemoModeBanner()),
+        _testApp(
+          home: const Scaffold(body: DemoModeBanner()),
         ),
       );
       await tester.pump();
@@ -82,8 +83,9 @@ void main() {
   group('SampleDataBadge', () {
     testWidgets('renders SAMPLE label for sample source', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(body: SampleDataBadge(source: DataSource.sample)),
+        _testApp(
+          home:
+              const Scaffold(body: SampleDataBadge(source: DataSource.sample)),
         ),
       );
       await tester.pump();
@@ -111,7 +113,7 @@ void main() {
 
       await tester.tap(find.byType(DropdownButtonFormField<String>));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('billing').last);
+      await tester.tap(find.text(AppLocalizationsEn().categoryBilling).last);
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextFormField).at(0), 'Hi');
@@ -226,10 +228,11 @@ void main() {
 
   group('Validators', () {
     test('email and password rules', () {
-      expect(Validators.email('a@b.co'), isNull);
-      expect(Validators.email('bad'), isNotNull);
-      expect(Validators.password('Valid12a'), isNull);
-      expect(Validators.password('short'), isNotNull);
+      final l10n = AppLocalizationsEn();
+      expect(Validators.email('a@b.co', l10n), isNull);
+      expect(Validators.email('bad', l10n), isNotNull);
+      expect(Validators.password('Valid12a', l10n), isNull);
+      expect(Validators.password('short', l10n), isNotNull);
     });
   });
 }

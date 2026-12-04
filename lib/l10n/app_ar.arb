@@ -92,5 +92,485 @@
   "actualMeasurement": "قياس فعلي",
   "calculatedValue": "قيمة محسوبة",
   "estimate": "تقدير",
-  "unavailable": "غير متاح"
+  "unavailable": "غير متاح",
+  "emailRequired": "البريد الإلكتروني مطلوب",
+  "validEmail": "أدخل عنوان بريد إلكتروني صالحًا",
+  "passwordRequired": "كلمة المرور مطلوبة",
+  "passwordMinLength": "يجب ألا تقل كلمة المرور عن 8 أحرف",
+  "passwordLetter": "يجب أن تحتوي كلمة المرور على حرف واحد على الأقل",
+  "passwordNumber": "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل",
+  "confirmPasswordRequired": "يرجى تأكيد كلمة المرور",
+  "passwordMismatch": "كلمتا المرور غير متطابقتين",
+  "fieldRequired": "حقل {field} مطلوب",
+  "@fieldRequired": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "recommendationRecentEveningBaseline": "{percent}% مقارنة بمتوسط المساء مؤخرًا",
+  "@recommendationRecentEveningBaseline": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "fieldMinLength": "يجب ألا يقل {field} عن {min} أحرف",
+  "@fieldMinLength": {
+    "placeholders": {
+      "field": {},
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "recommendationRecentMorningBaseline": "تجمّع ذروة في {count} من الصباحات الأخيرة",
+  "@recommendationRecentMorningBaseline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldMaxLength": "يجب ألا يزيد {field} عن {max} أحرف",
+  "@fieldMaxLength": {
+    "placeholders": {
+      "field": {},
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordHelp": "8 أحرف على الأقل، مع حرف ورقم",
+  "joinEcoWatt": "انضم إلى {appName}",
+  "@joinEcoWatt": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
+  "signupDescription": "راقب استهلاك الطاقة، وتلقَّ التوصيات، وقدّم الشكاوى.",
+  "demoLoginHelp": "يمكن للمقيم استخدام أي بريد إلكتروني وكلمة مرور.\nاستخدم {email} / {password} للدخول كمسؤول.\nتعمل بيانات الدخول هذه فقط عند عدم إعداد Supabase.",
+  "@demoLoginHelp": {
+    "placeholders": {
+      "email": {},
+      "password": {}
+    }
+  },
+  "signingIn": "جارٍ تسجيل الدخول…",
+  "creatingAccount": "جارٍ إنشاء الحساب…",
+  "signUpFailed": "تعذّر إنشاء الحساب",
+  "checkInbox": "تحقق من بريدك الوارد",
+  "resetEmailSentFor": "إذا كان هناك حساب مرتبط بـ {email}، فسيتم إرسال رابط إعادة تعيين كلمة المرور.",
+  "@resetEmailSentFor": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "backToLogin": "العودة إلى تسجيل الدخول",
+  "resetPasswordInstructions": "أدخل البريد الإلكتروني المرتبط بحسابك وسنرسل إليك رابط إعادة التعيين.",
+  "demoBannerMessage": "وضع العرض التوضيحي: بيانات تجريبية فقط. أعد إعداد SUPABASE_URL وSUPABASE_ANON_KEY لاستخدام الوضع المباشر.",
+  "hybridBannerMessage": "الوضع الهجين: البيانات المباشرة مفعّلة للمجالات المعتمدة، وتُستخدم بيانات تجريبية للمجالات الأخرى.",
+  "sampleDataLabel": "تجريبي",
+  "liveDataLabel": "مباشر",
+  "unavailableShortLabel": "غير متاح",
+  "sampleDataExplanation": "تُعرض بيانات تجريبية؛ القراءات هنا توضيحية.",
+  "liveDataExplanation": "تُعرض بيانات مباشرة من منزلك.",
+  "unavailableDataExplanation": "البيانات المباشرة غير متاحة حاليًا.",
+  "adminNoComplaints": "لا توجد شكاوى",
+  "noComplaintsSubtitle": "ستظهر هنا الشكاوى المقدمة من المقيمين.",
+  "allStatuses": "كل الحالات",
+  "statusPrefix": "الحالة: {status}",
+  "@statusPrefix": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "internalNotePrivate": "ملاحظة داخلية (غير ظاهرة للمقيم): {note}",
+  "@internalNotePrivate": {
+    "placeholders": {
+      "note": {}
+    }
+  },
+  "residentResponsePrefix": "الرد على المقيم: {response}",
+  "@residentResponsePrefix": {
+    "placeholders": {
+      "response": {}
+    }
+  },
+  "statusWouldChange": "ستتغير الحالة إلى {status} (يتطلب ذلك ربط الخادم المباشر).",
+  "@statusWouldChange": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "all": "الكل",
+  "unread": "غير مقروء",
+  "noAlertsSubtitle": "ستظهر هنا أحداث الاستهلاك المرتفع والتوصيات وتحديثات الحالة.",
+  "markAsReadTooltip": "تعليم كمقروء",
+  "highConsumptionAlertTitle": "حدث استهلاك مرتفع",
+  "highConsumptionAlertMessage": "تجاوزت القدرة {powerWithUnit} لأكثر من 15 دقيقة عند 19:42.",
+  "@highConsumptionAlertMessage": {
+    "placeholders": {
+      "powerWithUnit": {}
+    }
+  },
+  "newRecommendationAlertTitle": "نصيحة جديدة لتوفير الطاقة",
+  "newRecommendationAlertMessage": "تتوفر توصية بشأن ارتفاع استهلاك الطاقة مساءً.",
+  "deviceStatusAlertTitle": "حالة الجهاز",
+  "deviceStatusAlertMessage": "يعمل جهاز العرض التجريبي بشكل طبيعي (محاكاة).",
+  "noComplaintsYetSubtitle": "قدّم شكوى لمتابعة تقدمها.",
+  "submitShort": "تقديم",
+  "complaintNotFound": "لم يتم العثور على الشكوى",
+  "complaint": "شكوى",
+  "categoryPrefix": "الفئة: {category}",
+  "@categoryPrefix": {
+    "placeholders": {
+      "category": {}
+    }
+  },
+  "description": "الوصف",
+  "response": "الرد",
+  "categoryRequired": "يرجى اختيار فئة",
+  "liveComplaintUnavailable": "واجهة الشكاوى المباشرة غير متصلة بعد.",
+  "complaintSubmitted": "تم تقديم الشكوى",
+  "complaintSubmittedConfirmation": "تم تقديم شكواك",
+  "demonstrationReferenceNotice": "تم إنشاء هذا الرقم محليًا للعرض التوضيحي، ولم يُحفظ على خادم.",
+  "backToComplaints": "العودة إلى الشكاوى",
+  "describeIssue": "اشرح المشكلة بوضوح لتتمكن الإدارة من معالجتها.",
+  "photosCount": "الصور: {count} من {max}",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "addPhoto": "إضافة صورة",
+  "photoUploadUnavailable": "ستتوفر إضافة الصور عند ربط واجهة الشكاوى المباشرة.",
+  "energyHistory": "سجل استهلاك الطاقة",
+  "pairMeter": "إقران عداد",
+  "homeSettings": "إعدادات المنزل",
+  "guidedApplianceSetup": "إعداد الأجهزة الإرشادي",
+  "goalsAndRewards": "الأهداف والمكافآت",
+  "groundTruthLogger": "مسجل بيانات الحالة الفعلية",
+  "appVersion": "إصدار التطبيق",
+  "dataMode": "وضع البيانات",
+  "englishLanguage": "الإنجليزية",
+  "arabicLanguage": "العربية",
+  "fullDemoMode": "عرض توضيحي كامل (المصادقة والبيانات)",
+  "hybridMode": "هجين (مصادقة مباشرة وبيانات تجريبية)",
+  "liveMode": "مباشر",
+  "demoModeLabel": "تجريبي",
+  "hybridModeLabel": "هجين",
+  "liveModeLabel": "مباشر",
+  "telemetryUnavailable": "بيانات القياس غير متاحة",
+  "noTelemetryData": "لا توجد بيانات قياس",
+  "sampleGeneratorEmpty": "لم يُرجع مولّد البيانات التجريبية أي نقاط.",
+  "connectDeviceForTelemetry": "اربط جهازًا وفعّل القياس المباشر، أو شغّل DEMO_MODE لعرض قراءات تجريبية.",
+  "welcomeUser": "مرحبًا، {name}",
+  "@welcomeUser": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "resident": "مقيم",
+  "lastUpdatedAt": "آخر تحديث: {date}",
+  "@lastUpdatedAt": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "calculated": "محسوب",
+  "actual": "فعلي",
+  "estimatedPowerFactor": "تقديري (PF 0.9)",
+  "measured": "مقاس",
+  "assumedOrMeasured": "مفترض / مقاس",
+  "device": "الجهاز",
+  "simulated": "محاكى",
+  "online": "متصل",
+  "notPhysicalDevice": "ليس جهازًا فعليًا",
+  "liveFeed": "بيانات مباشرة",
+  "powerTrendLast48Hours": "اتجاه القدرة (آخر 48 ساعة)",
+  "calculatedValuesNote": "تستخدم القيم المحسوبة جهدًا ومعامل قدرة مفترضين.",
+  "adminProfileWelcome": "مرحبًا، {name}",
+  "@adminProfileWelcome": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "administrator": "المسؤول",
+  "demoAdminName": "مسؤول التطبيق",
+  "demoTechnicianName": "الفني الميداني",
+  "demoHomeOwnerName": "مالك المنزل",
+  "mainApartment": "الشقة الرئيسية",
+  "sampleStatisticsNote": "إحصاءات تجريبية — ليست أرقامًا فعلية.",
+  "systemOverviewNote": "نظرة عامة على النظام استنادًا إلى البيانات المتاحة.",
+  "activeDevices": "الأجهزة النشطة",
+  "openComplaints": "الشكاوى المفتوحة",
+  "highConsumptionEvents": "أحداث الاستهلاك المرتفع",
+  "management": "الإدارة",
+  "reviewAssignResolveComplaints": "مراجعة الشكاوى وإسنادها ومعالجتها",
+  "viewRegisteredProfilesDemo": "عرض الملفات المسجلة (للقراءة فقط في الوضع التجريبي)",
+  "userManagementLiveOnly": "تتطلب إدارة المستخدمين مشروع Supabase مباشرًا مع سياسات RLS للمسؤولين.",
+  "exportReports": "تصدير التقارير",
+  "csvExportPermitted": "تصدير مجموعات البيانات المسموح بها بصيغة CSV",
+  "csvExportLiveOnly": "يتوفر تصدير CSV عند الاتصال بالبيانات المباشرة.",
+  "noRecommendationsSubtitle": "ستظهر هنا نصائح توفير الطاقة عند اكتشاف أنماط قابلة للمعالجة.",
+  "energyTip": "نصيحة للطاقة",
+  "acknowledged": "تم التأكيد",
+  "completed": "مكتمل",
+  "markFixed": "تمييز كتم الإصلاح",
+  "noteForResident": "ملاحظة للمقيم",
+  "assignedFieldJobs": "المهام الميدانية المسندة",
+  "noAssignedJobs": "لا توجد مهام مسندة إليك.",
+  "failedMessage": "فشل: {message}",
+  "@failedMessage": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "voltageLabel": "الجهد",
+  "recommendationsTitle": "التوصيات",
+  "month": "شهر",
+  "week": "أسبوع",
+  "threeMonths": "3 أشهر",
+  "addHomeFirst": "أضف منزلًا أولًا.",
+  "noHistoryYet": "لا يوجد سجل بعد. ستظهر الملخصات الساعية بعد تشغيل مهمة التجميع على البيانات المباشرة.",
+  "energyOverLastDays": "استهلاك {energyWithUnit} خلال آخر {days} يومًا",
+  "@energyOverLastDays": {
+    "placeholders": {
+      "energyWithUnit": {},
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "pairMeterFirst": "أقرن عدادًا أولًا.",
+  "addressOptional": "العنوان (اختياري)",
+  "billingCycleStartDay": "يوم بدء دورة الفوترة (1-28)",
+  "openingMeterReading": "قراءة العداد الافتتاحية (kWh)",
+  "openingReadingHelp": "أدخلها يوم التركيب فقط؛ فهي تحدد بداية دورة الفوترة الحالية.",
+  "saving": "جارٍ الحفظ…",
+  "saved": "تم الحفظ.",
+  "homeName": "اسم المنزل",
+  "distributionArea": "منطقة التوزيع",
+  "meterName": "اسم العداد",
+  "myHome": "منزلي",
+  "mainMeter": "العداد الرئيسي",
+  "chooseDistributionArea": "اختر منطقة التوزيع أولًا.",
+  "connectMeterFirstHome": "اربط عداد EcoWatt. إذا كان هذا أول منزل لك، فسيُنشأ تلقائيًا.",
+  "distributionAreaFirstHome": "منطقة التوزيع (مطلوبة لمنزلك الأول)",
+  "pairing": "جارٍ الإقران…",
+  "meterPairedInstructions": "تم إقران العداد. أدخل هذا الرمز لمرة واحدة في صفحة إعداد العداد. لن يظهر إلا الآن:",
+  "tokenCopied": "تم نسخ الرمز",
+  "wifiSetupPayload": "بيانات إعداد Wi-Fi: {payload}",
+  "@wifiSetupPayload": {
+    "placeholders": {
+      "payload": {}
+    }
+  },
+  "meterNextSteps": "التالي: شغّل العداد، واتصل بشبكة الإعداد، ثم أدخل الرمز. ستظهر القراءات على لوحة التحكم خلال دقيقة.",
+  "savingGoal": "جارٍ حفظ الهدف…",
+  "monthlyHomeTarget": "الهدف الشهري للمنزل",
+  "energyUsedThisCycle": "استهلكت {usedWithUnit} من {goalWithUnit} خلال هذه الدورة",
+  "@energyUsedThisCycle": {
+    "placeholders": {
+      "usedWithUnit": {},
+      "goalWithUnit": {}
+    }
+  },
+  "points": "{count} نقطة",
+  "@points": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "level": "المستوى: {name}",
+  "@level": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "starterLevel": "مبتدئ",
+  "levelSaver": "موفّر",
+  "levelBronze": "برونزي",
+  "levelSilver": "فضي",
+  "levelGold": "ذهبي",
+  "levelPlatinum": "بلاتيني",
+  "streakDays": "{count} يوم",
+  "@streakDays": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "goalStreak": "سلسلة تحقيق الأهداف (الحد الأقصى 2.0x)",
+  "badges": "الشارات",
+  "badgeFirstSteps": "الخطوات الأولى",
+  "badgeFirstSaving": "التوفير الأول",
+  "badgeSevenDays": "سبعة أيام",
+  "badgeGoalMet": "تحقيق الهدف",
+  "badgeTipMaster": "خبير النصائح",
+  "badgeBaselineAce": "متفوّق على خط الأساس",
+  "noBadgesFirstSteps": "لا توجد شارات بعد. عاير جهازًا للحصول على شارة الخطوات الأولى.",
+  "partnerRewards": "مكافآت الشركاء",
+  "partnerRewardsSetup": "يجري إعداد مكافآت الشركاء.",
+  "assignedAppliance": "الجهاز",
+  "markOn": "تسجيل التشغيل",
+  "markOff": "تسجيل الإيقاف",
+  "pairAndCalibrateFirst": "أقرن عدادًا وعاير الأجهزة أولًا.",
+  "savedLocallyOnly": "تم الحفظ محليًا فقط: {message}",
+  "@savedLocallyOnly": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "csvSaved": "تم حفظ CSV: {path}",
+  "@csvSaved": {
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "csvExportFailed": "فشل تصدير CSV: {message}",
+  "@csvExportFailed": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "groundTruthEventLogger": "مسجل أحداث الحالة الفعلية",
+  "applianceAction": "{appliance} ← {action}",
+  "@applianceAction": {
+    "placeholders": {
+      "appliance": {},
+      "action": {}
+    }
+  },
+  "guidedSetupTitle": "إعداد الأجهزة الإرشادي",
+  "profileCompletion": "اكتمال الملف: {percent}%",
+  "@profileCompletion": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "quietBaselineStep": "الخطوة 1: خط أساس هادئ لمدة 30 ثانية (اترك الثلاجة قيد التشغيل)",
+  "baselineLocked": "تم تثبيت خط الأساس عند {powerWithUnit} (ثبات ضمن {toleranceWithUnit})",
+  "@baselineLocked": {
+    "placeholders": {
+      "powerWithUnit": {},
+      "toleranceWithUnit": {}
+    }
+  },
+  "baselineInstructions": "أوقف الأحمال التي يمكن إيقافها وسجّل خط أساس مستقرًا",
+  "recording": "جارٍ التسجيل…",
+  "startThirtySeconds": "ابدأ 30 ثانية",
+  "selectCalibrateAppliances": "الخطوة 2: اختر أجهزة المنزل وعايرها",
+  "calibratedPower": "تمت المعايرة: {powerWithUnit} · PF {factor} (+25 نقطة)",
+  "@calibratedPower": {
+    "placeholders": {
+      "powerWithUnit": {},
+      "factor": {}
+    }
+  },
+  "applianceCaptureInstructions": "شغّل الجهاز عند الطلب، وثبّت حالته، ثم أوقفه",
+  "capturing": "جارٍ الالتقاط…",
+  "capture": "التقاط",
+  "recalibrate": "إعادة المعايرة",
+  "saveSetupToHome": "حفظ الإعداد في منزلي",
+  "savedAppliances": "تم حفظ {count} أجهزة.",
+  "@savedAppliances": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveFailed": "فشل الحفظ: {message}",
+  "@saveFailed": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "distributionCompany": "شركة التوزيع: {area}",
+  "@distributionCompany": {
+    "placeholders": {
+      "area": {}
+    }
+  },
+  "categoryPowerOutage": "انقطاع الكهرباء",
+  "categoryVoltage": "الجهد",
+  "categoryFlickering": "وميض الأضواء",
+  "categoryBilling": "الفوترة",
+  "categoryDamagedMeter": "عداد تالف",
+  "categoryDeviceProblem": "مشكلة في الجهاز",
+  "categoryMeterIssue": "مشكلة في العداد",
+  "statusFixed": "تم الإصلاح",
+  "areaNorthCairo": "شمال القاهرة",
+  "areaSouthCairo": "جنوب القاهرة",
+  "areaAlexandria": "الإسكندرية",
+  "areaCanal": "القناة",
+  "areaNorthDelta": "شمال الدلتا",
+  "areaSouthDelta": "جنوب الدلتا",
+  "areaAlBehira": "البحيرة",
+  "areaMiddleEgypt": "مصر الوسطى",
+  "areaUpperEgypt": "صعيد مصر",
+  "roleResident": "مقيم",
+  "roleTechnician": "فني",
+  "roleAdmin": "مسؤول",
+  "priorityHigh": "مرتفع",
+  "priorityMedium": "متوسط",
+  "priorityLow": "منخفض",
+  "applianceFridge": "ثلاجة",
+  "applianceKettle": "غلاية",
+  "applianceWashingMachine": "غسالة",
+  "applianceElectricStove": "موقد كهربائي",
+  "applianceInverterAc": "مكيف عاكس",
+  "applianceKindSingle": "حالة واحدة",
+  "applianceKindMultiState": "متعدد الحالات",
+  "applianceKindVariable": "متغير",
+  "recommendationEveningTitle": "ارتفاع استهلاك الطاقة مساءً",
+  "recommendationEveningReason": "أظهرت الدائرة التي تراقبها استهلاكًا أعلى من خطها الأساسي مؤخرًا خلال المساء.",
+  "recommendationEveningAction": "تحقق من عدم ترك أجهزة غير ضرورية قيد التشغيل، وأوقفها إن لم تكن بحاجة إليها.",
+  "recommendationOvernightTitle": "رُصد حمل استعداد خلال الليل",
+  "recommendationOvernightReason": "رُصد سحب تيار مستمر بين 00:00 و05:00، وهي فترة يُتوقع عادةً انخفاض النشاط فيها.",
+  "recommendationOvernightAction": "حدد الأجهزة التي تبقى موصولة ليلًا وافصلها أو أوقفها عند عدم الحاجة إليها.",
+  "recommendationMorningTitle": "ذروة صباحية متكررة",
+  "recommendationMorningReason": "يتكرر ارتفاع الاستهلاك بين 07:00 و09:00 خلال الأيام الأخيرة.",
+  "recommendationMorningAction": "شغّل الأجهزة عالية القدرة بفواصل زمنية قصيرة لتقليل الأحمال المتزامنة.",
+  "recommendationEveningBaseline": "{percent}% مقارنة بمتوسط المساء خلال 7 أيام",
+  "@recommendationEveningBaseline": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "recommendationOvernightBaseline": "الحمل ليلًا: نحو {currentWithUnit}",
+  "@recommendationOvernightBaseline": {
+    "placeholders": {
+      "currentWithUnit": {}
+    }
+  },
+  "recommendationMorningBaseline": "تجمّع ذروة في {count} من آخر 5 أيام صباحية",
+  "@recommendationMorningBaseline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "demoComplaintBillTitle": "ارتفاع غير متوقع في الفاتورة",
+  "demoComplaintBillDescription": "تُظهر فاتورتي الأخيرة ارتفاعًا ملحوظًا مقارنة بالشهر السابق دون تفسير واضح.",
+  "demoComplaintBillResponse": "نراجع حسابك وسنرد خلال 3 أيام عمل.",
+  "demoComplaintMeterTitle": "انقطاع متكرر في شاشة العداد",
+  "demoComplaintMeterDescription": "تنطفئ شاشة العداد الخارجي لعدة ساعات في كل مرة.",
+  "demoComplaintMeterResponse": "استبدل فني وحدة الشاشة. يرجى تأكيد حل المشكلة.",
+  "demoComplaintMeterNote": "تم استبدال وحدة الشاشة في الموقع.",
+  "complaintPhotoLimit": "يمكن إرفاق ما يصل إلى {max} صور بالشكوى.",
+  "@complaintPhotoLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

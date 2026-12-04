@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/config/data_source.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../../../../shared/models/recommendation.dart';
 import '../../../../shared/services/demo_data_service.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -15,7 +17,8 @@ class RecommendationsPage extends ConsumerStatefulWidget {
   const RecommendationsPage({super.key});
 
   @override
-  ConsumerState<RecommendationsPage> createState() => _RecommendationsPageState();
+  ConsumerState<RecommendationsPage> createState() =>
+      _RecommendationsPageState();
 }
 
 class _RecommendationsPageState extends ConsumerState<RecommendationsPage> {
@@ -49,7 +52,7 @@ class _RecommendationsPageState extends ConsumerState<RecommendationsPage> {
       return Recommendation(
         id: t['id'] as String,
         userId: userId,
-        title: (t['title'] as String?) ?? 'Energy tip',
+        title: (t['title'] as String?) ?? '',
         reason: action,
         action: action,
         priority: AppConstants.priorityMedium,
@@ -102,16 +105,16 @@ class _RecommendationsPageState extends ConsumerState<RecommendationsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final profile = ref.watch(authStateProvider).valueOrNull;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Recommendations')),
+      appBar: AppBar(title: Text(l10n.recommendations)),
       body: _items.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.lightbulb_outline,
-              title: 'No recommendations',
-              subtitle:
-                  'Energy-saving tips will appear here when the rule engine detects actionable patterns.',
+              title: l10n.noRecommendations,
+              subtitle: l10n.noRecommendationsSubtitle,
             )
           : ListView.separated(
               padding: const EdgeInsets.all(16),
@@ -136,7 +139,7 @@ class _RecommendationsPageState extends ConsumerState<RecommendationsPage> {
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                r.priority.toUpperCase(),
+                                l10n.priorityLabel(r.priority),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
@@ -146,8 +149,15 @@ class _RecommendationsPageState extends ConsumerState<RecommendationsPage> {
                             ),
                             const Spacer(),
                             Text(
-                              DateFormat.MMMd().add_Hm().format(r.createdAt),
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              AppFormatters.date(
+                                context,
+                                r.createdAt,
+                                style: AppDateStyle.monthDayTime,
+                              ),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
                                     color: AppColors.textMutedLight,
                                   ),
                             ),
@@ -155,14 +165,15 @@ class _RecommendationsPageState extends ConsumerState<RecommendationsPage> {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          r.title,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
+                          l10n.recommendationTitle(r),
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          r.reason,
+                          l10n.recommendationReason(r),
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         const SizedBox(height: 8),
@@ -181,8 +192,11 @@ class _RecommendationsPageState extends ConsumerState<RecommendationsPage> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  r.action,
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  l10n.recommendationAction(r),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(
                                         fontWeight: FontWeight.w500,
                                       ),
                                 ),
@@ -193,10 +207,11 @@ class _RecommendationsPageState extends ConsumerState<RecommendationsPage> {
                         if (r.baselineComparison != null) ...[
                           const SizedBox(height: 8),
                           Text(
-                            r.baselineComparison!,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: AppColors.textSecondaryLight,
-                                ),
+                            l10n.recommendationBaseline(r)!,
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: AppColors.textSecondaryLight,
+                                    ),
                           ),
                         ],
                         const SizedBox(height: 12),
@@ -205,24 +220,24 @@ class _RecommendationsPageState extends ConsumerState<RecommendationsPage> {
                             if (!r.acknowledged)
                               OutlinedButton(
                                 onPressed: () => _acknowledge(index),
-                                child: const Text('Acknowledge'),
+                                child: Text(l10n.acknowledge),
                               ),
                             if (r.acknowledged && !r.completed) ...[
                               const Icon(Icons.check_circle,
                                   size: 18, color: AppColors.green),
                               const SizedBox(width: 4),
-                              const Text('Acknowledged',
+                              Text(l10n.acknowledged,
                                   style: TextStyle(color: AppColors.green)),
                             ],
                             const Spacer(),
                             if (!r.completed)
                               ElevatedButton(
                                 onPressed: () => _complete(index),
-                                child: const Text('Mark complete'),
+                                child: Text(l10n.complete),
                               )
                             else
-                              const Chip(
-                                label: Text('Completed'),
+                              Chip(
+                                label: Text(l10n.completed),
                                 avatar: Icon(Icons.done, size: 16),
                               ),
                           ],

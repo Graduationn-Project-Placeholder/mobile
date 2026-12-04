@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 
 /// Complaints assigned to the signed-in technician. The route is guarded in
@@ -23,19 +25,26 @@ class _TechnicianJobsPageState extends ConsumerState<TechnicianJobsPage> {
   }
 
   Future<void> _complete(Map<String, dynamic> job, String status) async {
+    final l10n = AppLocalizations.of(context)!;
     final note = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(status == AppConstants.statusFixed ? 'Mark fixed' : 'Reject'),
+        title: Text(status == AppConstants.statusFixed ? l10n.markFixed : l10n.rejected),
         content: TextField(
           controller: note,
-          decoration: const InputDecoration(labelText: 'Note for the resident'),
+          decoration: InputDecoration(labelText: l10n.noteForResident),
           maxLines: 3,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Save')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.save),
+          ),
         ],
       ),
     );
@@ -52,14 +61,17 @@ class _TechnicianJobsPageState extends ConsumerState<TechnicianJobsPage> {
       });
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.failedMessage(e.toString()))),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Assigned Field Jobs')),
+      appBar: AppBar(title: Text(l10n.assignedFieldJobs)),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _jobs,
         builder: (context, snap) {
@@ -68,7 +80,7 @@ class _TechnicianJobsPageState extends ConsumerState<TechnicianJobsPage> {
           }
           final jobs = snap.data!;
           if (jobs.isEmpty) {
-            return const Center(child: Text('No jobs assigned to you.'));
+            return Center(child: Text(l10n.noAssignedJobs));
           }
           return ListView.separated(
             padding: const EdgeInsets.all(16),
@@ -88,10 +100,13 @@ class _TechnicianJobsPageState extends ConsumerState<TechnicianJobsPage> {
                     children: [
                       Row(
                         children: [
-                          Text('$id · $area', style: const TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            '$id · ${l10n.distributionAreaLabel(area.toString())}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
                           const Spacer(),
                           Chip(
-                            label: Text(status.toUpperCase()),
+                            label: Text(l10n.complaintStatusLabel(status)),
                             backgroundColor: isOpen
                                 ? AppColors.amber.withValues(alpha: 0.2)
                                 : AppColors.green.withValues(alpha: 0.2),
@@ -107,13 +122,13 @@ class _TechnicianJobsPageState extends ConsumerState<TechnicianJobsPage> {
                             ElevatedButton.icon(
                               onPressed: () => _complete(job, AppConstants.statusFixed),
                               icon: const Icon(Icons.check),
-                              label: const Text('Mark Fixed'),
+                              label: Text(l10n.markFixed),
                             ),
                             const SizedBox(width: 8),
                             OutlinedButton.icon(
                               onPressed: () => _complete(job, AppConstants.statusRejected),
                               icon: const Icon(Icons.close),
-                              label: const Text('Reject'),
+                              label: Text(l10n.rejected),
                             ),
                           ],
                         ),

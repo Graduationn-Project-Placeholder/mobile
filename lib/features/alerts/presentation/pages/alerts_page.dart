@@ -1,11 +1,12 @@
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/config/data_source.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../shared/models/alert.dart';
 import '../../../../shared/services/demo_data_service.dart';
@@ -88,26 +89,28 @@ class _AlertsPageState extends ConsumerState<AlertsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isSampleData = DataSourceConfig.alerts == DataSource.sample;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Alerts'),
+        title: Text(l10n.alerts),
         actions: [
           PopupMenuButton<String>(
             initialValue: _filter,
             onSelected: (v) => setState(() => _filter = v),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'all', child: Text('All')),
-              PopupMenuItem(value: 'unread', child: Text('Unread')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'all', child: Text(l10n.all)),
+              PopupMenuItem(value: 'unread', child: Text(l10n.unread)),
             ],
             icon: const Icon(Icons.filter_list),
           ),
         ],
       ),
       body: _filtered.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.notifications_none,
-              title: 'No alerts',
-              subtitle: 'High-consumption events, recommendations, and status updates will appear here.',
+              title: l10n.noAlerts,
+              subtitle: l10n.noAlertsSubtitle,
             )
           : ListView.separated(
               padding: const EdgeInsets.all(16),
@@ -116,34 +119,65 @@ class _AlertsPageState extends ConsumerState<AlertsPage> {
               itemBuilder: (context, index) {
                 final a = _filtered[index];
                 return Card(
-                  color: a.isRead
-                      ? null
-                      : AppColors.teal.withOpacity(0.04),
+                  color: a.isRead ? null : AppColors.teal.withOpacity(0.04),
                   child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     leading: CircleAvatar(
                       backgroundColor: _colorFor(a.type).withOpacity(0.15),
                       child: Icon(_iconFor(a.type),
                           color: _colorFor(a.type), size: 22),
                     ),
                     title: Text(
-                      a.title,
+                      isSampleData
+                          ? switch (a.type) {
+                              AppConstants.alertHighConsumption =>
+                                l10n.highConsumptionAlertTitle,
+                              AppConstants.alertNewRecommendation =>
+                                l10n.newRecommendationAlertTitle,
+                              AppConstants.alertDeviceStatus =>
+                                l10n.deviceStatusAlertTitle,
+                              _ => a.title,
+                            }
+                          : a.title,
                       style: TextStyle(
-                        fontWeight: a.isRead ? FontWeight.w500 : FontWeight.w700,
+                        fontWeight:
+                            a.isRead ? FontWeight.w500 : FontWeight.w700,
                       ),
                     ),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 4),
-                        Text(a.message),
+                        Text(
+                          isSampleData
+                              ? switch (a.type) {
+                                  AppConstants.alertHighConsumption =>
+                                    l10n.highConsumptionAlertMessage(
+                                      AppFormatters.numberWithUnit(
+                                        2,
+                                        AppConstants.unitKilowatts,
+                                      ),
+                                    ),
+                                  AppConstants.alertNewRecommendation =>
+                                    l10n.newRecommendationAlertMessage,
+                                  AppConstants.alertDeviceStatus =>
+                                    l10n.deviceStatusAlertMessage,
+                                  _ => a.message,
+                                }
+                              : a.message,
+                        ),
                         const SizedBox(height: 4),
                         Text(
-                          DateFormat.MMMd().add_Hm().format(a.createdAt),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.textMutedLight,
-                              ),
+                          AppFormatters.date(
+                            context,
+                            a.createdAt,
+                            style: AppDateStyle.monthDayTime,
+                          ),
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: AppColors.textMutedLight,
+                                  ),
                         ),
                       ],
                     ),
@@ -151,7 +185,7 @@ class _AlertsPageState extends ConsumerState<AlertsPage> {
                         ? null
                         : IconButton(
                             icon: const Icon(Icons.done, size: 20),
-                            tooltip: 'Mark as read',
+                            tooltip: l10n.markAsReadTooltip,
                             onPressed: () => _markRead(index),
                           ),
                     isThreeLine: true,

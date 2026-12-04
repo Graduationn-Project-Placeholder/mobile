@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../../../../core/widgets/loading_overlay.dart';
 import '../providers/auth_provider.dart';
 
@@ -45,14 +47,15 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authStateProvider);
     final error = authState.hasError
-        ? authState.error.toString().replaceFirst('Exception: ', '')
+        ? l10n.localizedErrorMessage(authState.error.toString())
         : null;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create account'),
+        title: Text(l10n.createAccount),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/login'),
@@ -72,14 +75,14 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'Join ${AppConfig.appName}',
+                          l10n.joinEcoWatt(AppConfig.appName),
                           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Monitor energy, receive recommendations, and submit governance complaints.',
+                          l10n.signupDescription,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                 color: AppColors.textSecondaryLight,
                               ),
@@ -89,11 +92,15 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                           controller: _nameCtrl,
                           textInputAction: TextInputAction.next,
                           textCapitalization: TextCapitalization.words,
-                          decoration: const InputDecoration(
-                            labelText: 'Full name',
+                          decoration: InputDecoration(
+                            labelText: l10n.fullName,
                             prefixIcon: Icon(Icons.person_outline),
                           ),
-                          validator: (v) => Validators.required(v, field: 'Full name'),
+                          validator: (v) => Validators.required(
+                            v,
+                            field: l10n.fullName,
+                            l10n: l10n,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
@@ -101,11 +108,11 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                           keyboardType: TextInputType.emailAddress,
                           autocorrect: false,
                           textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Email',
+                          decoration: InputDecoration(
+                            labelText: l10n.email,
                             prefixIcon: Icon(Icons.email_outlined),
                           ),
-                          validator: Validators.email,
+                          validator: (v) => Validators.email(v, l10n),
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
@@ -113,7 +120,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                           obscureText: _obscure,
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
-                            labelText: 'Password',
+                            labelText: l10n.password,
                             prefixIcon: const Icon(Icons.lock_outline),
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -123,9 +130,9 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                               ),
                               onPressed: () => setState(() => _obscure = !_obscure),
                             ),
-                            helperText: 'At least 8 characters, with a letter and a number',
+                            helperText: l10n.passwordHelp,
                           ),
-                          validator: Validators.password,
+                          validator: (v) => Validators.password(v, l10n),
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
@@ -133,12 +140,16 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                           obscureText: _obscure,
                           textInputAction: TextInputAction.done,
                           onFieldSubmitted: (_) => _submit(),
-                          decoration: const InputDecoration(
-                            labelText: 'Confirm password',
+                          decoration: InputDecoration(
+                            labelText: l10n.confirmPassword,
                             prefixIcon: Icon(Icons.lock_outline),
                           ),
                           validator: (v) =>
-                              Validators.confirmPassword(v, _passwordCtrl.text),
+                              Validators.confirmPassword(
+                                v,
+                                _passwordCtrl.text,
+                                l10n,
+                              ),
                         ),
                         if (error != null) ...[
                           const SizedBox(height: 16),
@@ -166,17 +177,17 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text('Create account'),
+                              : Text(l10n.createAccount),
                         ),
                         const SizedBox(height: 16),
                         Wrap(
                           alignment: WrapAlignment.center,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Text('Already have an account?'),
+                            Text(l10n.alreadyHaveAccount),
                             TextButton(
                               onPressed: () => context.go('/login'),
-                              child: const Text('Log in'),
+                              child: Text(l10n.login),
                             ),
                           ],
                         ),
@@ -187,7 +198,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
               ),
             ),
           ),
-          if (_submitting) const LoadingOverlay(message: 'Creating account…'),
+          if (_submitting) LoadingOverlay(message: l10n.creatingAccount),
         ],
       ),
     );

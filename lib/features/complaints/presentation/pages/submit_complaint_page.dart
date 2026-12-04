@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
@@ -7,6 +8,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/sample_data_badge.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/complaint_photos.dart';
+import '../../../../core/utils/localized_labels.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/loading_overlay.dart';
 
@@ -38,10 +40,11 @@ class _SubmitComplaintPageState extends ConsumerState<SubmitComplaintPage> {
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate() || _submitting) return;
     if (_category == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a category')),
+        SnackBar(content: Text(l10n.categoryRequired)),
       );
       return;
     }
@@ -52,8 +55,8 @@ class _SubmitComplaintPageState extends ConsumerState<SubmitComplaintPage> {
       if (mounted) {
         setState(() => _submitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Live complaint API is not connected yet.'),
+          SnackBar(
+            content: Text(l10n.liveComplaintUnavailable),
           ),
         );
       }
@@ -71,9 +74,10 @@ class _SubmitComplaintPageState extends ConsumerState<SubmitComplaintPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_refNumber != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Complaint submitted')),
+        appBar: AppBar(title: Text(l10n.complaintSubmitted)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -83,7 +87,7 @@ class _SubmitComplaintPageState extends ConsumerState<SubmitComplaintPage> {
                 const Icon(Icons.check_circle, size: 64, color: AppColors.green),
                 const SizedBox(height: 16),
                 Text(
-                  'Your complaint has been submitted',
+                  l10n.complaintSubmittedConfirmation,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -91,7 +95,7 @@ class _SubmitComplaintPageState extends ConsumerState<SubmitComplaintPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Reference number',
+                  l10n.referenceNumber,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 Text(
@@ -105,15 +109,14 @@ class _SubmitComplaintPageState extends ConsumerState<SubmitComplaintPage> {
                 const SampleDataBadge(),
                 const SizedBox(height: 8),
                 Text(
-                  'This reference was generated locally for demonstration. '
-                  'It was not saved to a server.',
+                  l10n.demonstrationReferenceNotice,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: () => context.go('/complaints'),
-                  child: const Text('Back to complaints'),
+                  child: Text(l10n.backToComplaints),
                 ),
               ],
             ),
@@ -124,7 +127,7 @@ class _SubmitComplaintPageState extends ConsumerState<SubmitComplaintPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Submit complaint'),
+        title: Text(l10n.submitComplaint),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () => context.pop(),
@@ -140,7 +143,7 @@ class _SubmitComplaintPageState extends ConsumerState<SubmitComplaintPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Describe the issue clearly so the administration can act on it.',
+                    l10n.describeIssue,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   if (DataSourceConfig.complaints == DataSource.sample) ...[
@@ -150,43 +153,51 @@ class _SubmitComplaintPageState extends ConsumerState<SubmitComplaintPage> {
                   const SizedBox(height: 20),
                   DropdownButtonFormField<String>(
                     value: _category,
-                    decoration: const InputDecoration(
-                      labelText: 'Category',
+                    decoration: InputDecoration(
+                      labelText: l10n.complaintCategory,
                       prefixIcon: Icon(Icons.category_outlined),
                     ),
                     items: AppConstants.complaintCategories
                         .map(
                           (c) => DropdownMenuItem(
                             value: c,
-                            child: Text(c.replaceAll('_', ' ')),
+                            child: Text(l10n.complaintCategoryLabel(c)),
                           ),
                         )
                         .toList(),
                     onChanged: (v) => setState(() => _category = v),
                     validator: (v) =>
-                        v == null ? 'Please select a category' : null,
+                        v == null ? l10n.categoryRequired : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _titleCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Title',
+                    decoration: InputDecoration(
+                      labelText: l10n.complaintTitle,
                       prefixIcon: Icon(Icons.title),
                     ),
-                    validator: (v) =>
-                        Validators.minLength(v, 5, field: 'Title'),
+                    validator: (v) => Validators.minLength(
+                      v,
+                      5,
+                      field: l10n.complaintTitle,
+                      l10n: l10n,
+                    ),
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _descCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Description',
+                    decoration: InputDecoration(
+                      labelText: l10n.complaintDescription,
                       alignLabelWithHint: true,
                     ),
                     maxLines: 6,
-                    validator: (v) =>
-                        Validators.minLength(v, 20, field: 'Description'),
+                    validator: (v) => Validators.minLength(
+                      v,
+                      20,
+                      field: l10n.complaintDescription,
+                      l10n: l10n,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -195,34 +206,37 @@ class _SubmitComplaintPageState extends ConsumerState<SubmitComplaintPage> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Photos: ${_photos.length} of ${ComplaintPhotos.max}',
+                          l10n.photosCount(
+                            _photos.length,
+                            ComplaintPhotos.max,
+                          ),
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ),
                       TextButton(
                         onPressed: ComplaintPhotos.canAdd(_photos.length)
                             ? () => ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                     content: Text(
-                                      'Photo upload arrives with the live complaints API.',
+                                      l10n.photoUploadUnavailable,
                                     ),
                                   ),
                                 )
                             : null,
-                        child: const Text('Add photo'),
+                        child: Text(l10n.addPhoto),
                       ),
                     ],
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
                     onPressed: _submitting ? null : _submit,
-                    child: const Text('Submit complaint'),
+                    child: Text(l10n.submitComplaint),
                   ),
                 ],
               ),
             ),
           ),
-          if (_submitting) const LoadingOverlay(message: 'Submitting…'),
+          if (_submitting) LoadingOverlay(message: l10n.loading),
         ],
       ),
     );
