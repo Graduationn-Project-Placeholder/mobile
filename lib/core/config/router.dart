@@ -21,6 +21,7 @@ import '../../features/ground_truth/presentation/pages/ground_truth_logger_page.
 import '../../features/history/presentation/pages/history_page.dart';
 import '../../features/pairing/presentation/pages/pairing_page.dart';
 import '../../features/home_settings/presentation/pages/home_settings_page.dart';
+import '../../features/home_settings/presentation/pages/my_home_page.dart';
 import '../widgets/shell_scaffold.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -45,7 +46,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         if (profile.isTechnician) return '/technician';
         return '/dashboard';
       }
-      if (isLoggedIn && state.matchedLocation.startsWith('/admin') && !profile.isAdmin) {
+      if (isLoggedIn &&
+          state.matchedLocation.startsWith('/admin') &&
+          !profile.isAdmin) {
         return '/dashboard';
       }
       // Technician screens are for technicians (and admins) only.
@@ -59,41 +62,73 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/login', builder: (_, __) => const LoginPage()),
       GoRoute(path: '/signup', builder: (_, __) => const SignUpPage()),
-      GoRoute(path: '/forgot-password', builder: (_, __) => const ForgotPasswordPage()),
-      GoRoute(path: '/technician', builder: (_, __) => const TechnicianJobsPage()),
-      GoRoute(path: '/calibration', builder: (_, __) => const GuidedCalibrationPage()),
-      GoRoute(path: '/rewards', builder: (_, __) => const GoalsAndRewardsPage()),
-      GoRoute(path: '/ground-truth', builder: (_, __) => const GroundTruthLoggerPage()),
+      GoRoute(
+          path: '/forgot-password',
+          builder: (_, __) => const ForgotPasswordPage()),
+      GoRoute(
+          path: '/technician', builder: (_, __) => const TechnicianJobsPage()),
+      GoRoute(
+          path: '/calibration',
+          builder: (_, __) => const GuidedCalibrationPage()),
+      GoRoute(
+          path: '/rewards', builder: (_, __) => const GoalsAndRewardsPage()),
+      GoRoute(
+          path: '/ground-truth',
+          builder: (_, __) => const GroundTruthLoggerPage()),
       GoRoute(path: '/history', builder: (_, __) => const HistoryPage()),
       GoRoute(path: '/pairing', builder: (_, __) => const PairingPage()),
-      GoRoute(path: '/home-settings', builder: (_, __) => const HomeSettingsPage()),
+      GoRoute(
+          path: '/home-settings', builder: (_, __) => const HomeSettingsPage()),
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
         builder: (context, state, child) => ShellScaffold(child: child),
         routes: [
-          GoRoute(path: '/dashboard', pageBuilder: (_, __) => const NoTransitionPage(child: DashboardPage())),
-          GoRoute(path: '/recommendations', pageBuilder: (_, __) => const NoTransitionPage(child: RecommendationsPage())),
-          GoRoute(path: '/alerts', pageBuilder: (_, __) => const NoTransitionPage(child: AlertsPage())),
+          GoRoute(
+              path: '/dashboard',
+              pageBuilder: (_, __) =>
+                  const NoTransitionPage(child: DashboardPage())),
+          GoRoute(
+              path: '/recommendations',
+              pageBuilder: (_, __) =>
+                  const NoTransitionPage(child: RecommendationsPage())),
+          GoRoute(
+              path: '/alerts',
+              pageBuilder: (_, __) =>
+                  const NoTransitionPage(child: AlertsPage())),
+          GoRoute(
+            path: '/my-home',
+            pageBuilder: (_, __) => const NoTransitionPage(child: MyHomePage()),
+          ),
           GoRoute(
             path: '/complaints',
-            pageBuilder: (_, __) => const NoTransitionPage(child: ComplaintsPage()),
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: ComplaintsPage()),
             routes: [
-              GoRoute(path: 'submit', parentNavigatorKey: _rootNavigatorKey, builder: (_, __) => const SubmitComplaintPage()),
+              GoRoute(
+                  path: 'submit',
+                  parentNavigatorKey: _rootNavigatorKey,
+                  builder: (_, __) => const SubmitComplaintPage()),
               GoRoute(
                 path: ':id',
                 parentNavigatorKey: _rootNavigatorKey,
-                builder: (_, state) => ComplaintDetailPage(complaintId: state.pathParameters['id']!),
+                builder: (_, state) => ComplaintDetailPage(
+                    complaintId: state.pathParameters['id']!),
               ),
             ],
           ),
-          GoRoute(path: '/profile', pageBuilder: (_, __) => const NoTransitionPage(child: ProfilePage())),
+          GoRoute(
+              path: '/profile',
+              pageBuilder: (_, __) =>
+                  const NoTransitionPage(child: ProfilePage())),
         ],
       ),
       GoRoute(
         path: '/admin',
         builder: (_, __) => const AdminDashboardPage(),
         routes: [
-          GoRoute(path: 'complaints', builder: (_, __) => const AdminComplaintsPage()),
+          GoRoute(
+              path: 'complaints',
+              builder: (_, __) => const AdminComplaintsPage()),
         ],
       ),
     ],

@@ -60,6 +60,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recommendations => 'التوصيات';
 
   @override
+  String get tips => 'نصائح';
+
+  @override
   String get alerts => 'التنبيهات';
 
   @override
@@ -534,6 +537,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get energyHistory => 'سجل استهلاك الطاقة';
 
   @override
+  String get historyButton => 'السجل';
+
+  @override
   String get pairMeter => 'إقران عداد';
 
   @override
@@ -547,6 +553,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get groundTruthLogger => 'مسجل بيانات الحالة الفعلية';
+
+  @override
+  String get developerSection => 'للمطورين';
 
   @override
   String get appVersion => 'إصدار التطبيق';

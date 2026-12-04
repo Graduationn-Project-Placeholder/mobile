@@ -53,14 +53,6 @@ class ProfilePage extends ConsumerWidget {
                   fontWeight: FontWeight.w600,
                 ),
           ),
-          Text(
-            profile?.email ?? '',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondaryLight,
-                ),
-          ),
-          const SizedBox(height: 4),
           Center(
             child: Chip(
               label: Text(
@@ -71,115 +63,72 @@ class ProfilePage extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
           Card(
-            child: Column(
+            child: ListTile(
+              leading: const Icon(Icons.language),
+              title: Text(l10n.language),
+              subtitle: Text(
+                langCode == 'ar' ? l10n.arabicLanguage : l10n.englishLanguage,
+              ),
+              trailing: SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'en', label: Text('EN')),
+                  ButtonSegment(value: 'ar', label: Text('AR')),
+                ],
+                selected: {langCode == 'ar' ? 'ar' : 'en'},
+                onSelectionChanged: (s) {
+                  final code = s.first;
+                  ref.read(localeProvider.notifier).setLocale(Locale(code));
+                },
+              ),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: Text(l10n.appVersion),
+              trailing: Text(AppConfig.appVersion),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.science_outlined),
+              title: Text(l10n.dataMode),
+              subtitle: Text(
+                DataSourceConfig.isFullDemo
+                    ? l10n.fullDemoMode
+                    : DataSourceConfig.isHybridMode
+                        ? l10n.hybridMode
+                        : l10n.liveMode,
+              ),
+              trailing: Text(
+                DataSourceConfig.isFullDemo
+                    ? l10n.demoModeLabel
+                    : DataSourceConfig.isHybridMode
+                        ? l10n.hybridModeLabel
+                        : l10n.liveModeLabel,
+                style: TextStyle(
+                  color: DataSourceConfig.anySampleDataInUse
+                      ? AppColors.amber
+                      : AppColors.green,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          Card(
+            child: ExpansionTile(
+              leading: const Icon(Icons.code),
+              title: Text(l10n.developerSection),
               children: [
-                ListTile(
-                  leading: const Icon(Icons.language),
-                  title: Text(l10n.language),
-                  subtitle: Text(
-                    langCode == 'ar'
-                        ? l10n.arabicLanguage
-                        : l10n.englishLanguage,
-                  ),
-                  trailing: SegmentedButton<String>(
-                    segments: const [
-                      ButtonSegment(value: 'en', label: Text('EN')),
-                      ButtonSegment(value: 'ar', label: Text('AR')),
-                    ],
-                    selected: {langCode == 'ar' ? 'ar' : 'en'},
-                    onSelectionChanged: (s) {
-                      final code = s.first;
-                      ref.read(localeProvider.notifier).setLocale(Locale(code));
-                    },
-                  ),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.history),
-                  title: Text(l10n.energyHistory),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/history'),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.link),
-                  title: Text(l10n.pairMeter),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/pairing'),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.home),
-                  title: Text(l10n.homeSettings),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/home-settings'),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.tune),
-                  title: Text(l10n.guidedApplianceSetup),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/calibration'),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.emoji_events),
-                  title: Text(l10n.goalsAndRewards),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/rewards'),
-                ),
-                const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.rule),
                   title: Text(l10n.groundTruthLogger),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/ground-truth'),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.info_outline),
-                  title: Text(l10n.appVersion),
-                  trailing: Text(AppConfig.appVersion),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.science_outlined),
-                  title: Text(l10n.dataMode),
-                  subtitle: Text(
-                    DataSourceConfig.isFullDemo
-                        ? l10n.fullDemoMode
-                        : DataSourceConfig.isHybridMode
-                            ? l10n.hybridMode
-                            : l10n.liveMode,
-                  ),
-                  trailing: Text(
-                    DataSourceConfig.isFullDemo
-                        ? l10n.demoModeLabel
-                        : DataSourceConfig.isHybridMode
-                            ? l10n.hybridModeLabel
-                            : l10n.liveModeLabel,
-                    style: TextStyle(
-                      color: DataSourceConfig.anySampleDataInUse
-                          ? AppColors.amber
-                          : AppColors.green,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          if (profile?.isAdmin == true)
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.admin_panel_settings,
-                    color: AppColors.teal),
-                title: Text(l10n.adminDashboard),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/admin'),
-              ),
-            ),
           const SizedBox(height: 24),
           OutlinedButton.icon(
             onPressed: () async {

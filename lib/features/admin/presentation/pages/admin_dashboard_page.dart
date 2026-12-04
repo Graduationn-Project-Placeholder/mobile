@@ -8,6 +8,7 @@ import '../../../../core/config/data_source.dart';
 import '../../../../core/utils/localized_labels.dart';
 import '../../../../core/widgets/sample_data_badge.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/profile_action.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 class AdminDashboardPage extends ConsumerWidget {
@@ -24,13 +25,7 @@ class AdminDashboardPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.adminDashboard),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.person_outline),
-            onPressed: () => context.go('/profile'),
-            tooltip: l10n.profile,
-          ),
-        ],
+        actions: const [ProfileAction()],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

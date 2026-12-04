@@ -200,6 +200,12 @@ abstract class AppLocalizations {
   /// **'Recommendations'**
   String get recommendations;
 
+  /// No description provided for @tips.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get tips;
+
   /// No description provided for @alerts.
   ///
   /// In en, this message translates to:
@@ -1058,6 +1064,12 @@ abstract class AppLocalizations {
   /// **'Energy history'**
   String get energyHistory;
 
+  /// No description provided for @historyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyButton;
+
   /// No description provided for @pairMeter.
   ///
   /// In en, this message translates to:
@@ -1087,6 +1099,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ground truth logger'**
   String get groundTruthLogger;
+
+  /// No description provided for @developerSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get developerSection;
 
   /// No description provided for @appVersion.
   ///

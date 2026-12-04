@@ -3,6 +3,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/config/data_source.dart';
 import '../../../../core/widgets/sample_data_badge.dart';
@@ -10,6 +11,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/profile_action.dart';
 import '../../../../core/utils/localized_labels.dart';
 import '../../../../shared/services/demo_data_service.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -43,11 +45,17 @@ class DashboardPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.dashboard),
         actions: [
+          IconButton(
+            tooltip: l10n.historyButton,
+            onPressed: () => context.push('/history'),
+            icon: const Icon(Icons.history),
+          ),
           if (telemetrySource == DataSource.sample)
             const Padding(
               padding: EdgeInsets.only(right: 12),
               child: Center(child: SampleDataBadge()),
             ),
+          const ProfileAction(),
         ],
       ),
       body: readings.isEmpty

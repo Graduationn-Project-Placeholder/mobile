@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/localized_labels.dart';
+import '../../../../core/widgets/profile_action.dart';
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 
 /// Complaints assigned to the signed-in technician. The route is guarded in
@@ -30,7 +31,9 @@ class _TechnicianJobsPageState extends ConsumerState<TechnicianJobsPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(status == AppConstants.statusFixed ? l10n.markFixed : l10n.rejected),
+        title: Text(status == AppConstants.statusFixed
+            ? l10n.markFixed
+            : l10n.rejected),
         content: TextField(
           controller: note,
           decoration: InputDecoration(labelText: l10n.noteForResident),
@@ -71,7 +74,10 @@ class _TechnicianJobsPageState extends ConsumerState<TechnicianJobsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.assignedFieldJobs)),
+      appBar: AppBar(
+        title: Text(l10n.assignedFieldJobs),
+        actions: const [ProfileAction()],
+      ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _jobs,
         builder: (context, snap) {
@@ -120,13 +126,15 @@ class _TechnicianJobsPageState extends ConsumerState<TechnicianJobsPage> {
                         Row(
                           children: [
                             ElevatedButton.icon(
-                              onPressed: () => _complete(job, AppConstants.statusFixed),
+                              onPressed: () =>
+                                  _complete(job, AppConstants.statusFixed),
                               icon: const Icon(Icons.check),
                               label: Text(l10n.markFixed),
                             ),
                             const SizedBox(width: 8),
                             OutlinedButton.icon(
-                              onPressed: () => _complete(job, AppConstants.statusRejected),
+                              onPressed: () =>
+                                  _complete(job, AppConstants.statusRejected),
                               icon: const Icon(Icons.close),
                               label: Text(l10n.rejected),
                             ),

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:ecowatt/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/config/data_source.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/profile_action.dart';
 import '../../../../core/utils/localized_labels.dart';
 import '../../../../shared/models/recommendation.dart';
 import '../../../../shared/services/demo_data_service.dart';
@@ -109,145 +111,170 @@ class _RecommendationsPageState extends ConsumerState<RecommendationsPage> {
     final profile = ref.watch(authStateProvider).valueOrNull;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.recommendations)),
-      body: _items.isEmpty
-          ? EmptyState(
-              icon: Icons.lightbulb_outline,
-              title: l10n.noRecommendations,
-              subtitle: l10n.noRecommendationsSubtitle,
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: _items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final r = _items[index];
-                return Card(
-                  child: Padding(
+      appBar: AppBar(
+        title: Text(l10n.tips),
+        actions: const [ProfileAction()],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Card(
+              child: ListTile(
+                leading: const Icon(Icons.emoji_events_outlined),
+                title: Text(l10n.goalsAndRewards),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/rewards'),
+              ),
+            ),
+          ),
+          Expanded(
+            child: _items.isEmpty
+                ? EmptyState(
+                    icon: Icons.lightbulb_outline,
+                    title: l10n.noRecommendations,
+                    subtitle: l10n.noRecommendationsSubtitle,
+                  )
+                : ListView.separated(
                     padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: _priorityColor(r.priority)
-                                    .withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                l10n.priorityLabel(r.priority),
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: _priorityColor(r.priority),
-                                ),
-                              ),
-                            ),
-                            const Spacer(),
-                            Text(
-                              AppFormatters.date(
-                                context,
-                                r.createdAt,
-                                style: AppDateStyle.monthDayTime,
-                              ),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(
-                                    color: AppColors.textMutedLight,
-                                  ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          l10n.recommendationTitle(r),
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.recommendationReason(r),
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.teal.withOpacity(0.08),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
+                    itemCount: _items.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final r = _items[index];
+                      return Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(Icons.tips_and_updates,
-                                  size: 18, color: AppColors.teal),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  l10n.recommendationAction(r),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.w500,
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: _priorityColor(r.priority)
+                                          .withOpacity(0.15),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      l10n.priorityLabel(r.priority),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: _priorityColor(r.priority),
                                       ),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    AppFormatters.date(
+                                      context,
+                                      r.createdAt,
+                                      style: AppDateStyle.monthDayTime,
+                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(
+                                          color: AppColors.textMutedLight,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                l10n.recommendationTitle(r),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                l10n.recommendationReason(r),
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                              const SizedBox(height: 8),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: AppColors.teal.withOpacity(0.08),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Icon(Icons.tips_and_updates,
+                                        size: 18, color: AppColors.teal),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        l10n.recommendationAction(r),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        if (r.baselineComparison != null) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.recommendationBaseline(r)!,
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: AppColors.textSecondaryLight,
+                              if (r.baselineComparison != null) ...[
+                                const SizedBox(height: 8),
+                                Text(
+                                  l10n.recommendationBaseline(r)!,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        color: AppColors.textSecondaryLight,
+                                      ),
+                                ),
+                              ],
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  if (!r.acknowledged)
+                                    OutlinedButton(
+                                      onPressed: () => _acknowledge(index),
+                                      child: Text(l10n.acknowledge),
                                     ),
-                          ),
-                        ],
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            if (!r.acknowledged)
-                              OutlinedButton(
-                                onPressed: () => _acknowledge(index),
-                                child: Text(l10n.acknowledge),
+                                  if (r.acknowledged && !r.completed) ...[
+                                    const Icon(Icons.check_circle,
+                                        size: 18, color: AppColors.green),
+                                    const SizedBox(width: 4),
+                                    Text(l10n.acknowledged,
+                                        style:
+                                            TextStyle(color: AppColors.green)),
+                                  ],
+                                  const Spacer(),
+                                  if (!r.completed)
+                                    ElevatedButton(
+                                      onPressed: () => _complete(index),
+                                      child: Text(l10n.complete),
+                                    )
+                                  else
+                                    Chip(
+                                      label: Text(l10n.completed),
+                                      avatar: Icon(Icons.done, size: 16),
+                                    ),
+                                ],
                               ),
-                            if (r.acknowledged && !r.completed) ...[
-                              const Icon(Icons.check_circle,
-                                  size: 18, color: AppColors.green),
-                              const SizedBox(width: 4),
-                              Text(l10n.acknowledged,
-                                  style: TextStyle(color: AppColors.green)),
                             ],
-                            const Spacer(),
-                            if (!r.completed)
-                              ElevatedButton(
-                                onPressed: () => _complete(index),
-                                child: Text(l10n.complete),
-                              )
-                            else
-                              Chip(
-                                label: Text(l10n.completed),
-                                avatar: Icon(Icons.done, size: 16),
-                              ),
-                          ],
+                          ),
                         ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
+          ),
+        ],
+      ),
     );
   }
 }

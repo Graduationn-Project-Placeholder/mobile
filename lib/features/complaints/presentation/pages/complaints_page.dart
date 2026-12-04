@@ -8,6 +8,7 @@ import '../../../../core/config/data_source.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
+import '../../../../core/widgets/profile_action.dart';
 import '../../../../core/utils/localized_labels.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../shared/models/complaint.dart';
@@ -52,7 +53,10 @@ class _ComplaintsPageState extends ConsumerState<ComplaintsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.complaints)),
+      appBar: AppBar(
+        title: Text(l10n.complaints),
+        actions: const [ProfileAction()],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/complaints/submit'),
         icon: const Icon(Icons.add),

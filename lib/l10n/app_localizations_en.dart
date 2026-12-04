@@ -60,6 +60,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recommendations => 'Recommendations';
 
   @override
+  String get tips => 'Tips';
+
+  @override
   String get alerts => 'Alerts';
 
   @override
@@ -538,6 +541,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get energyHistory => 'Energy history';
 
   @override
+  String get historyButton => 'History';
+
+  @override
   String get pairMeter => 'Pair a meter';
 
   @override
@@ -551,6 +557,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groundTruthLogger => 'Ground truth logger';
+
+  @override
+  String get developerSection => 'Developer';
 
   @override
   String get appVersion => 'App version';

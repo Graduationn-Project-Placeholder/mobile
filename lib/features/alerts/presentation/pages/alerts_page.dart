@@ -8,6 +8,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/profile_action.dart';
 import '../../../../shared/models/alert.dart';
 import '../../../../shared/services/demo_data_service.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -104,6 +105,7 @@ class _AlertsPageState extends ConsumerState<AlertsPage> {
             ],
             icon: const Icon(Icons.filter_list),
           ),
+          const ProfileAction(),
         ],
       ),
       body: _filtered.isEmpty
