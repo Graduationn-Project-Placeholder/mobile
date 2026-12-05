@@ -1,0 +1,31 @@
+name: replay
+
+on:
+  pull_request:
+    paths:
+      - "ml_service/**"
+      - ".github/workflows/replay.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ml_service/**"
+      - ".github/workflows/replay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: replay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    name: Replay runner (Python unittest)
+    runs-on: ubuntu-latest
+    # Same image as the local run in docker-compose.test.yml.
+    container: python:3.12-slim
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run the replay runner tests
+        run: python -m unittest discover -s ml_service -v

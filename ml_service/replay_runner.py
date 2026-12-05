@@ -1,21 +1,56 @@
 """
-Replay Mode Runner: posts recorded CSV/JSON sessions through the ingest Edge Function
-with timestamps shifted so the newest recorded row lands at the present, keeping every
-row in the past (future rows would be flagged ts_future). Layer 1, live status, and
-billing run identically to live ingest.
+Replay mode: posts a recorded CSV through ingest-telemetry as if a meter sent
+it (docs/05). Times are shifted so the newest row lands at now, because rows
+in the future are flagged ts_future and rows older than 24 hours ts_too_old.
+Checks, detection, the live row and the bill all run as they would for a
+real meter.
+
+    set ECOWATT_DEVICE_KEY=ew_...   (the replay device's key)
+    python ml_service/replay_runner.py recording.csv https://<project>.supabase.co/functions/v1/ingest-telemetry
+
+CSV columns: recorded_at and active_power_w, plus any of max_power_w,
+voltage_v, power_factor and reactive_power_var. An empty value is left out,
+so the server works out reactive power from the power factor as it does for
+the meter.
 """
+import argparse
 import csv
+import json
+import os
 import time
-from datetime import datetime, timezone
 import urllib.error
 import urllib.request
-import json
+from datetime import datetime, timezone
 
 MAX_RETRIES = 5
+MAX_ROWS = 60  # rows per upload, the server's limit
+UPLOAD_GAP_S = 4.1  # keeps under 15 uploads a minute
+OPTIONAL = ("max_power_w", "voltage_v", "power_factor", "reactive_power_var")
 
 
 def _parse_ts(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    ts = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    if ts.tzinfo is None:
+        raise ValueError(f"recorded_at needs a time zone: {value}")
+    return ts
+
+
+def shift_rows(rows: list[dict], now: datetime) -> list[dict]:
+    """Payload rows, oldest first, with the newest one at `now`."""
+    parsed = sorted(((_parse_ts(r["recorded_at"]), r) for r in rows), key=lambda p: p[0])
+    shift = now - parsed[-1][0]
+    out = []
+    for ts, r in parsed:
+        row = {
+            "recorded_at": (ts + shift).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+            "active_power_w": float(r["active_power_w"]),
+        }
+        for key in OPTIONAL:
+            value = (r.get(key) or "").strip()
+            if value:
+                row[key] = float(value)
+        out.append(row)
+    return out
 
 
 def _post_with_retry(req: urllib.request.Request) -> str:
@@ -39,38 +74,35 @@ def _post_with_retry(req: urllib.request.Request) -> str:
     raise RuntimeError("unreachable")
 
 
-def replay_csv(csv_path: str, ingest_url: str, device_token: str, batch_size: int = 10):
-    with open(csv_path, "r", newline="") as f:
+def replay_csv(csv_path: str, ingest_url: str, device_token: str, now=None, post=_post_with_retry,
+               sleep=time.sleep) -> int:
+    """Posts the file in uploads of up to 60 rows; returns how many uploads were sent."""
+    with open(csv_path, "r", newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     if not rows:
-        return
-
-    # Shift so the LAST row lands at now: every replayed row is in the past and
-    # passes the ts_future check while the relative spacing is preserved.
-    last_ts = max(_parse_ts(r["recorded_at"]) for r in rows)
-    shift = datetime.now(timezone.utc) - last_ts
-
-    for i in range(0, len(rows), batch_size):
-        chunk = []
-        for r in rows[i : i + batch_size]:
-            orig_ts = _parse_ts(r["recorded_at"])
-            shifted_ts = (orig_ts + shift).isoformat().replace("+00:00", "Z")
-            chunk.append({
-                "recorded_at": shifted_ts,
-                "active_power_w": float(r["active_power_w"]),
-                "reactive_power_var": float(r.get("reactive_power_var") or 0.0),
-                "voltage_v": float(r.get("voltage_v") or 222.0),
-                "power_factor": float(r.get("power_factor") or 0.95),
-            })
-
+        return 0
+    payload = shift_rows(rows, now or datetime.now(timezone.utc))
+    uploads = 0
+    for i in range(0, len(payload), MAX_ROWS):
+        if uploads:
+            sleep(UPLOAD_GAP_S)
         req = urllib.request.Request(
             ingest_url,
-            data=json.dumps({"readings": chunk}).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {device_token}",
-            },
+            data=json.dumps({"readings": payload[i: i + MAX_ROWS]}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {device_token}"},
             method="POST",
         )
-        print("Batch response:", _post_with_retry(req))
-        time.sleep(1.0)
+        print("Upload", uploads + 1, post(req))
+        uploads += 1
+    return uploads
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Replay a recorded CSV through ingest-telemetry.")
+    parser.add_argument("csv_path")
+    parser.add_argument("ingest_url")
+    args = parser.parse_args()
+    key = os.environ.get("ECOWATT_DEVICE_KEY", "")
+    if not key:
+        parser.error("set ECOWATT_DEVICE_KEY to the replay device's key")
+    replay_csv(args.csv_path, args.ingest_url, key)
