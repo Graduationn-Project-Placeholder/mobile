@@ -12,7 +12,7 @@ University graduation project: IoT-based electricity monitoring, energy analytic
 | State / routing | Riverpod, go_router |
 | Auth & DB | Supabase Auth + PostgreSQL + RLS |
 | Charts | fl_chart |
-| IoT | ESP32 + current sensor (Wi-Fi) — contract documented |
+| IoT | ESP32 + PZEM-004T meter over Wi-Fi (see the telemetry contract) |
 | Localization | English + Arabic (ARB / gen-l10n) |
 
 ## Quick start (demo mode)
@@ -20,7 +20,6 @@ University graduation project: IoT-based electricity monitoring, energy analytic
 Demo mode runs **without** Supabase credentials and shows clearly labelled sample data.
 
 ```bash
-cd ecowatt_v8_app
 flutter pub get
 flutter run -d chrome          # or an Android emulator / device
 ```
@@ -117,7 +116,7 @@ Each recommendation includes title, reason, practical action, priority, metric c
 
 See `docs/IOT_TELEMETRY_CONTRACT.md`.
 
-Current (A) alone does not yield accurate real power or kWh. Voltage measurement (or a documented assumption), power factor, sampling rate, and accumulation method must be stated. Demo data labels calculated values explicitly.
+The PZEM-004T measures voltage, current, real power and power factor, so energy is integrated from measured power. Demo data labels calculated values explicitly.
 
 ## Testing
 
