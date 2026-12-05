@@ -1,0 +1,31 @@
+name: deno
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/**"
+      - ".github/workflows/deno.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/**"
+      - ".github/workflows/deno.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deno-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deno:
+    name: Edge Functions (format, lint, types, tests)
+    runs-on: ubuntu-latest
+    # Same image as the local run in docker-compose.test.yml.
+    container: denoland/deno:2.1.4
+    steps:
+      - uses: actions/checkout@v5
+      - name: Format, lint, type-check and test
+        run: sh supabase/functions/test.sh
