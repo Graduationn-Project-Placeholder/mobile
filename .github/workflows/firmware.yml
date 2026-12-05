@@ -1,0 +1,46 @@
+name: firmware
+
+on:
+  pull_request:
+    paths:
+      - "firmware/**"
+      - ".github/workflows/firmware.yml"
+  push:
+    branches: [main]
+    paths:
+      - "firmware/**"
+      - ".github/workflows/firmware.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-tests:
+    name: Native unit tests (g++)
+    runs-on: ubuntu-latest
+    # Same image as the local Docker run in firmware/README.md.
+    container: gcc:14
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and run ecowatt_core tests (ASan + UBSan)
+        run: make -C firmware/test
+
+  esp32-compile:
+    name: Compile sketch for ESP32 (arduino-cli)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Cache arduino-cli, ESP32 core and libraries
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+          key: arduino-${{ runner.os }}-${{ hashFiles('firmware/scripts/arduino_compile.sh') }}
+      - name: Compile esp32_pzem_node
+        run: bash firmware/scripts/arduino_compile.sh
