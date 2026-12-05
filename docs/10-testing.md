@@ -8,6 +8,7 @@ Every pull request runs the automated tests in GitHub Actions, and a pull reques
 |---|---|---|---|
 | Database | Bill, tariff, views, daily checks, triggers, row-level security, retention | SQL test files with `assert` blocks, on Postgres 15 with the Supabase `auth` schema stubbed | CI job `sql`; `docker compose -f docker-compose.test.yml run sql` |
 | Edge Functions | Group 1 checks, the detector, push filtering, RSS parsing, handlers with a fake database | `deno test` | CI job `deno`; `... run deno` |
+| Replay runner | Time shift, uploads of 60 rows paced under the rate limit, retries | Python `unittest` | CI job `replay`; `... run replay` |
 | Firmware logic | `ecowatt_core.h` | Small C++ test program built with g++ | CI job `firmware`; `... run firmware` |
 | Firmware build | The sketch compiles for the ESP32 | `arduino-cli compile` | CI job `firmware` |
 | App | Repositories, view models, screens, role routing, Arabic layout | `flutter test`, `flutter analyze`, `flutter build web` | CI job `flutter`; `... run flutter` |

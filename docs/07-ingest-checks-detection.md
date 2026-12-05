@@ -12,7 +12,9 @@ The code is split so that the logic can be tested without a database:
 |---|---|
 | `supabase/functions/ingest-telemetry/checks.ts` | Pure functions for the Group 1 checks: parse the body, check one row, return a reason code or "ok" |
 | `supabase/functions/ingest-telemetry/detect.ts` | The step detector as a pure function: previous state and new rows in, events and new state out |
-| `supabase/functions/ingest-telemetry/index.ts` | The thin handler: reads the key, calls the two files above, writes to the database |
+| `supabase/functions/ingest-telemetry/handler.ts` | The steps below in order, written against a small store interface, so the tests run it with an in-memory store |
+| `supabase/functions/ingest-telemetry/index.ts` | Connects the handler to Supabase: reads and writes with the service role and saves each detection result through the `apply_detection` database function |
+| `checks_test.ts`, `detect_test.ts`, `handler_test.ts` | IN-01 to IN-15 and DE-01 to DE-15 from [10-testing.md](10-testing.md) |
 
 ## 2. Group 1: checks on every upload
 
@@ -26,10 +28,10 @@ The order matters. Steps 1 and 2 reject the whole upload; steps 3 to 5 reject on
 | 4 | `recorded_at` between 24 hours ago and 60 seconds ahead of server time | `ts_too_old`, `ts_future` | Row flagged |
 | 5 | Voltage 180-260 V; power 0 up to the home's `max_power_w`; peak not below mean; power factor 0-1 and not below 0.1 above 10 W | `bounds_voltage`, `bounds_power`, `bounds_power_factor` | Row flagged |
 | 6 | Insert with `on conflict (device_id, recorded_at) do nothing` | none (a repeat is counted as a duplicate) | |
-| 7 | Run the step detector on rows newer than the live-status row, in time order | | |
-| 8 | Update `device_live_status`, `devices.last_seen_at` and `firmware_version` | | 200 with counts |
+| 7 | Run the step detector on the stored rows newer than the live-status row, oldest first, up to 900 at a time | | |
+| 8 | Save the events and the live-status row in one transaction (`apply_detection`); update `devices.last_seen_at` and `firmware_version` | | 200 with counts |
 
-The reading is the source of truth. If step 7 or 8 fails, the stored rows stay, the error is logged, and the next upload carries on from the live-status row.
+The reading is the source of truth. If detection fails, the stored rows stay, the error is logged and the answer is still 200. The next upload runs every stored row newer than the live-status row, so a failed run is caught up. `apply_detection` also checks that the live-status row has not moved since it was read. If another upload from the same meter got there first, this run is dropped and the next upload picks up its rows, so an event is never counted twice. A row older than the live-status row (a late retry) is stored but not run through the detector.
 
 Limits in steps 2 and 5 are starting values from the Design Document. The timestamp window is agreed.
 
@@ -90,40 +92,41 @@ for each new row, oldest first:
         level = this row's power
         continue
 
-    stable = |power - previous power| < max(50 W, 3% of power)
-    if not stable: continue                      # mid-switch row or a lone spike
+    if |power - previous power| >= max(50 W, 3% of power):
+        moved_at = this row's time, unless already set
+        continue                                 # mid-switch row or a lone spike
 
-    step = power - level
-    if |step| < 50 W: continue                   # noise, or a load too small to separate
-    tolerance = max(50 W, 12% of |step|)
+    step = power - level                         # the row is stable
+    if |step| >= 50 W:                           # smaller steps are noise
+        at = moved_at, or this row's time
+        tolerance = max(50 W, 12% of |step|)
+        candidates, each within tolerance of the step:
+            step up:   saved states of appliances that are off
+            step down: open events (their power, negative)
+            any step:  an open multi-state appliance moving to another of its states
+        several: the closest reactive power wins if every candidate has one,
+                 otherwise the closest power
+        none, step up, on_threshold_w <= step <= max_power_w:
+                 the variable appliance
+        switch on:    reopen the same appliance and state if it closed less than
+                      min_off_s ago, otherwise open an event at `at`
+        switch off:   close the event at `at`; if the whole run (every state of
+                      it) lasted less than min_on_s, delete it    # debounce
+        change state: close the old state's event and open the new one at `at`
 
-    if step > 0:
-        candidates = saved states with |step - state power| <= tolerance,
-                     whose appliance is not already on
-        if several: pick the one whose reactive power is closest to the step's
-        if none and a variable appliance exists and
-           on_threshold_w <= step <= max_power_w: pick the variable appliance
-        if found:
-            if the same appliance closed less than min_off_s ago: reopen that event
-            else: open an event (on_at = this row's time, avg_power_w = step)
-    else:
-        candidates = open events with ||step| - event power| <= tolerance
-        if found (closest first):
-            if the event lasted less than min_on_s: delete it        # debounce
-            else: close it (off_at = this row's time, energy_kwh worked out)
+        if the open events add up to more than power + max(50 W, 12% of power):
+            close the newest open events until they fit          # missed off step
+        level = power
+    moved_at = empty
 
-    if the open events add up to more than power + tolerance:
-        close the newest open events until they fit            # missed off step
-
-    level = power
-    unknown_power_w = max(0, power - sum of open events)
+unknown_power_w = max(0, last power - sum of open events)
 ```
 
 Two details make it work on 8-second averages:
-- A switch in the middle of a window splits the jump across two rows. The rule waits for a **stable** row, so the two halves are measured as one jump from the old level to the new one.
+- A switch in the middle of a window splits the jump across two rows. The rule waits for a **stable** row, so the two halves are measured as one jump from the old level to the new one, timed from the row where the power started to move.
 - A one-row spike is never stable before the power returns, so it never becomes a step.
 
-The detector keeps its state in the open `appliance_events` rows and the `device_live_status` row, so each upload carries on where the last one stopped.
+The detector's state lives in the database, so each upload carries on where the last one stopped, even when a switch is split across two uploads: the open and recent `appliance_events` (the last 3 hours, longer than any `min_off_s`), and on `device_live_status` the last row, the stable level (`level_w`, `level_var`) and `change_at`, the time the power started to move.
 
 ### Limits, stated plainly
 
@@ -131,6 +134,7 @@ The detector keeps its state in the open `appliance_events` rows and the `device
 - Two appliances with jumps within the tolerance of each other cannot be told apart. Guided setup warns when a new appliance is within 15% of an existing one.
 - Appliances switching within the same 8 seconds show as one combined jump. If no single appliance matches, it is shown as unknown load.
 - Loads under 50 W are not separated.
+- Switching an appliance off in the app does not close an event it has open. The next matching off step, the missed-off rule or a gap closes it.
 
 ## 5. Measuring accuracy
 

@@ -90,7 +90,7 @@ A resend can never create a duplicate: the database ignores a second row with th
 
 ## 6. Without hardware
 
-- **Replay script:** `ml_service/replay_runner.py` reads a recorded CSV (or a public dataset resampled to 8 s), shifts the times to now, and posts the rows to the same function with a replay device's key. Validation, detection, the live row and the bill all run as they would for a real meter. This is the fallback for the demo.
+- **Replay script:** `ml_service/replay_runner.py` reads a recorded CSV (or a public dataset resampled to 8 s), shifts the times so the newest row lands at now, and posts the rows to the same function with a replay device's key (`ECOWATT_DEVICE_KEY`), 60 rows an upload and under 15 uploads a minute. Validation, detection, the live row and the bill all run as they would for a real meter. This is the fallback for the demo.
 - **App demo mode:** the app can run on built-in sample data with no backend at all.
 - **curl:**
 

@@ -116,7 +116,7 @@ Every notification is a row in `notifications`. Inserting the row fires the `sen
 | `meter_problem` (offline, stuck, flat zero, drift) | The home owner | Yes |
 | `alert_draft` | Admins | Yes |
 
-The app registers its Firebase token in `push_tokens` after sign-in and removes it on sign-out. If Firebase is down, the in-app list still has every message.
+The app registers its Firebase token in `push_tokens` after sign-in and removes it on sign-out. A token Firebase reports as no longer registered (the app was removed) is deleted by `send-push`. If Firebase is down, the in-app list still has every message. Only the database webhook may call `send-push`: it sends the service role key, which the function checks.
 
 ## 7. News feed
 
@@ -126,4 +126,4 @@ The admin lists RSS feed addresses (for example the distribution companies' and 
 |---|---|
 | انقطاع, فصل التيار, تخفيف الأحمال, صيانة, الكهرباء | outage, power cut, blackout, load shedding, maintenance |
 
-Items are stored once per link, with the matched words and the language, and kept 90 days. Only admins see the list. The feed never sends an alert on its own; the admin reads it and decides whether to write one.
+Items are stored once per link, with the matched words and the language, and kept 90 days. A feed that is down or not valid RSS or Atom is skipped and its error is shown next to it; the other feeds are still read. A daily Supabase Cron job calls `fetch-news` with the service role key. Only admins see the list. The feed never sends an alert on its own; the admin reads it and decides whether to write one.
