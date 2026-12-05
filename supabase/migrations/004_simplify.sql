@@ -2297,6 +2297,91 @@ begin
 end;
 $$;
 
+-- Writes one upload's detection result in one transaction: the event changes
+-- and the live-status row (docs/07 section 2, steps 7 and 8). Called by
+-- ingest-telemetry with the service role. p_expected_last is the live row's
+-- last_recorded_at the detector started from (null on a meter's first upload).
+-- If another upload moved it meanwhile, nothing is written and the call fails,
+-- so an event is never counted twice. Event ops, one per event: 'close' sets
+-- off_at on an existing event, 'reopen' clears it, 'insert' adds a new one;
+-- closes run first so an appliance never has two open events, even for a moment.
+create or replace function public.apply_detection(
+  p_device_id     uuid,
+  p_expected_last timestamptz,
+  p_live          jsonb,
+  p_events        jsonb default '[]'::jsonb,
+  p_delete        uuid[] default '{}'
+)
+returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_home  uuid;
+  v_last  timestamptz;
+  v_found boolean;
+begin
+  -- The device row lock makes two uploads from one meter apply one at a time.
+  select home_id into v_home from public.devices
+  where id = p_device_id and revoked_at is null
+  for update;
+  if not found then
+    raise exception 'Device % not found or revoked', p_device_id;
+  end if;
+
+  select last_recorded_at into v_last from public.device_live_status where device_id = p_device_id;
+  v_found := found;
+  if (v_found and v_last is distinct from p_expected_last) or (not v_found and p_expected_last is not null) then
+    raise exception 'Detector state for device % changed; this upload''s detection is skipped', p_device_id
+      using errcode = '40001';
+  end if;
+  if (p_live ->> 'last_recorded_at') is null
+     or (v_found and (p_live ->> 'last_recorded_at')::timestamptz <= v_last) then
+    raise exception 'The live row must move forward in time';
+  end if;
+  if exists (
+    select 1 from jsonb_to_recordset(coalesce(p_events, '[]'::jsonb)) e(op text, appliance_id uuid)
+    where e.op is null or e.op not in ('insert', 'close', 'reopen')
+       or (e.op = 'insert' and not exists (
+             select 1 from public.appliances a where a.id = e.appliance_id and a.device_id = p_device_id))
+  ) then
+    raise exception 'Every event needs a known op and an appliance on this meter';
+  end if;
+  if (select count(*) <> count(distinct e.id)
+      from jsonb_to_recordset(coalesce(p_events, '[]'::jsonb)) e(id uuid)) then
+    raise exception 'One op per event';
+  end if;
+
+  delete from public.appliance_events where device_id = p_device_id and id = any(coalesce(p_delete, '{}'));
+
+  update public.appliance_events a set off_at = e.off_at
+  from jsonb_to_recordset(coalesce(p_events, '[]'::jsonb)) e(id uuid, op text, off_at timestamptz)
+  where e.op = 'close' and a.id = e.id and a.device_id = p_device_id;
+
+  update public.appliance_events a set off_at = null
+  from jsonb_to_recordset(coalesce(p_events, '[]'::jsonb)) e(id uuid, op text)
+  where e.op = 'reopen' and a.id = e.id and a.device_id = p_device_id;
+
+  insert into public.appliance_events (id, appliance_id, state_id, device_id, home_id, on_at, off_at, avg_power_w)
+  select e.id, e.appliance_id, e.state_id, p_device_id, v_home, e.on_at, e.off_at, e.avg_power_w
+  from jsonb_to_recordset(coalesce(p_events, '[]'::jsonb))
+       e(id uuid, op text, appliance_id uuid, state_id uuid, on_at timestamptz, off_at timestamptz, avg_power_w numeric)
+  where e.op = 'insert';
+
+  insert into public.device_live_status (device_id, home_id, last_recorded_at, final_state, active_power_w,
+                                         reactive_power_var, voltage_v, power_factor, unknown_power_w, level_w, updated_at)
+  values (p_device_id, v_home, (p_live ->> 'last_recorded_at')::timestamptz,
+          coalesce(p_live -> 'final_state', '{}'::jsonb), (p_live ->> 'active_power_w')::numeric,
+          (p_live ->> 'reactive_power_var')::numeric, (p_live ->> 'voltage_v')::numeric,
+          (p_live ->> 'power_factor')::numeric, coalesce((p_live ->> 'unknown_power_w')::numeric, 0),
+          (p_live ->> 'level_w')::numeric, now())
+  on conflict (device_id) do update
+    set home_id = excluded.home_id, last_recorded_at = excluded.last_recorded_at,
+        final_state = excluded.final_state, active_power_w = excluded.active_power_w,
+        reactive_power_var = excluded.reactive_power_var, voltage_v = excluded.voltage_v,
+        power_factor = excluded.power_factor, unknown_power_w = excluded.unknown_power_w,
+        level_w = excluded.level_w, updated_at = excluded.updated_at;
+end;
+$$;
+
 -- ----------------------------------------------------------------------------
 -- 21. Row-level security (docs/06-data-model.md section 3).
 -- ----------------------------------------------------------------------------
@@ -2407,6 +2492,7 @@ revoke execute on function public.appliance_energy_kwh(uuid, timestamptz, timest
 revoke execute on function public.unattributed_share(uuid, timestamptz, timestamptz) from public, anon, authenticated;
 revoke execute on function public.generate_tips(uuid) from public, anon, authenticated;
 revoke execute on function public.run_daily_checks(date) from public, anon, authenticated;
+revoke execute on function public.apply_detection(uuid, timestamptz, jsonb, jsonb, uuid[]) from public, anon, authenticated;
 revoke execute on function public.award_daily_points(date) from public, anon, authenticated;
 revoke execute on function public.award_badge(uuid, text) from public, anon, authenticated;
 revoke execute on function public.check_user_badges(uuid) from public, anon, authenticated;
