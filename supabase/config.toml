@@ -3,3 +3,11 @@ verify_jwt = false
 
 [functions.admin-actions]
 verify_jwt = true
+
+# Called by the notifications webhook and the daily cron job with the service
+# role key, which each function checks itself.
+[functions.send-push]
+verify_jwt = false
+
+[functions.fetch-news]
+verify_jwt = false
