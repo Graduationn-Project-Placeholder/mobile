@@ -24,6 +24,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mascotStateDead => 'EcoWatt mascot: no recent reading';
 
   @override
+  String get mascotStateReward => 'EcoWatt mascot: celebrating a goal';
+
+  @override
   String get mascotBubbleNormal => 'Everything looks steady.';
 
   @override
@@ -34,6 +37,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mascotBubbleDead => 'I can\'t see your meter.';
+
+  @override
+  String get mascotBubbleReward => 'We did it! Your goal is achieved.';
+
+  @override
+  String get mascotAppearance => 'Mascot';
+
+  @override
+  String get mascotStyleClassic => 'Classic';
+
+  @override
+  String get mascotStyleRedesign => 'Redesign';
+
+  @override
+  String get mascotStyleSelected => 'Selected';
+
+  @override
+  String get mascotStyleSaveFailed =>
+      'Couldn\'t save your mascot style. Please try again.';
+
+  @override
+  String get profileAppearance => 'Appearance';
+
+  @override
+  String get mascotStyleCuteClassic => 'Classic';
+
+  @override
+  String get mascotStyleCuteClassicFemale => 'Classic Female';
+
+  @override
+  String get mascotStyleHeadspaceModern => 'Afro Bold';
+
+  @override
+  String get mascotStyleHeadspacePonytail => 'Ponytail';
+
+  @override
+  String get mascotStyleGlowingSpark => 'Spark ⚡';
 
   @override
   String get tagline => 'Smart Digital Governance Platform';

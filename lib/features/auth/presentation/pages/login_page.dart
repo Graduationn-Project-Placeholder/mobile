@@ -7,8 +7,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/utils/localized_labels.dart';
 import '../../../../core/widgets/loading_overlay.dart';
-import '../../../../shared/widgets/mascot_view.dart';
-import '../../../../core/utils/mascot_state.dart';
+import '../../../../shared/providers/mascot_style_provider.dart';
+import 'package:ecowatt/widgets/mascot_view.dart' as ampy;
 import '../providers/auth_provider.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -65,9 +65,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SizedBox(
+                        SizedBox(
                           width: 104,
-                          child: MascotView(state: MascotState.normal),
+                          child: ampy.MascotView(
+                            state: ampy.MascotState.normal,
+                            style: ref.watch(mascotStyleProvider),
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(

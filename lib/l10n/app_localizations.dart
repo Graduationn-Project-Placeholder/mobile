@@ -128,6 +128,12 @@ abstract class AppLocalizations {
   /// **'EcoWatt mascot: no recent reading'**
   String get mascotStateDead;
 
+  /// No description provided for @mascotStateReward.
+  ///
+  /// In en, this message translates to:
+  /// **'EcoWatt mascot: celebrating a goal'**
+  String get mascotStateReward;
+
   /// No description provided for @mascotBubbleNormal.
   ///
   /// In en, this message translates to:
@@ -151,6 +157,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I can\'t see your meter.'**
   String get mascotBubbleDead;
+
+  /// No description provided for @mascotBubbleReward.
+  ///
+  /// In en, this message translates to:
+  /// **'We did it! Your goal is achieved.'**
+  String get mascotBubbleReward;
+
+  /// No description provided for @mascotAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Mascot'**
+  String get mascotAppearance;
+
+  /// No description provided for @mascotStyleClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get mascotStyleClassic;
+
+  /// No description provided for @mascotStyleRedesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Redesign'**
+  String get mascotStyleRedesign;
+
+  /// No description provided for @mascotStyleSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get mascotStyleSelected;
+
+  /// No description provided for @mascotStyleSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your mascot style. Please try again.'**
+  String get mascotStyleSaveFailed;
+
+  /// No description provided for @profileAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get profileAppearance;
+
+  /// No description provided for @mascotStyleCuteClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get mascotStyleCuteClassic;
+
+  /// No description provided for @mascotStyleCuteClassicFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Female'**
+  String get mascotStyleCuteClassicFemale;
+
+  /// No description provided for @mascotStyleHeadspaceModern.
+  ///
+  /// In en, this message translates to:
+  /// **'Afro Bold'**
+  String get mascotStyleHeadspaceModern;
+
+  /// No description provided for @mascotStyleHeadspacePonytail.
+  ///
+  /// In en, this message translates to:
+  /// **'Ponytail'**
+  String get mascotStyleHeadspacePonytail;
+
+  /// No description provided for @mascotStyleGlowingSpark.
+  ///
+  /// In en, this message translates to:
+  /// **'Spark ⚡'**
+  String get mascotStyleGlowingSpark;
 
   /// No description provided for @tagline.
   ///

@@ -7,7 +7,9 @@ import '../../../../core/config/data_source.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/localized_labels.dart';
 import '../../../../shared/providers/locale_provider.dart';
+import '../../../../shared/providers/mascot_style_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../widgets/mascot_style_picker.dart';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
@@ -17,6 +19,7 @@ class ProfilePage extends ConsumerWidget {
     final profile = ref.watch(authStateProvider).valueOrNull;
     final l10n = AppLocalizations.of(context)!;
     final locale = ref.watch(localeProvider);
+    final selectedMascotStyle = ref.watch(mascotStyleProvider);
     final langCode =
         locale?.languageCode ?? Localizations.localeOf(context).languageCode;
     final profileName = profile?.fullName;
@@ -62,6 +65,29 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
+          Text(
+            l10n.profileAppearance,
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          MascotStylePicker(
+            selectedStyle: selectedMascotStyle,
+            onStyleChanged: (style) async {
+              try {
+                await ref.read(mascotStyleProvider.notifier).setStyle(style);
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.mascotStyleSaveFailed)),
+                  );
+                }
+              }
+            },
+          ),
+          const SizedBox(height: 16),
           Card(
             child: ListTile(
               leading: const Icon(Icons.language),

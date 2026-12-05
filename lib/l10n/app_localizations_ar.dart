@@ -24,6 +24,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mascotStateDead => 'شخصية إيكو وات: لا توجد قراءة حديثة';
 
   @override
+  String get mascotStateReward => 'شخصية إيكو وات: تحتفل بتحقيق الهدف';
+
+  @override
   String get mascotBubbleNormal => 'كل شيء يبدو مستقرًا.';
 
   @override
@@ -34,6 +37,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mascotBubbleDead => 'لا أستطيع رؤية العداد.';
+
+  @override
+  String get mascotBubbleReward => 'لقد حققنا الهدف! أحسنت.';
+
+  @override
+  String get mascotAppearance => 'الشخصية';
+
+  @override
+  String get mascotStyleClassic => 'كلاسيكي';
+
+  @override
+  String get mascotStyleRedesign => 'التصميم الجديد';
+
+  @override
+  String get mascotStyleSelected => 'محدد';
+
+  @override
+  String get mascotStyleSaveFailed =>
+      'تعذر حفظ نمط الشخصية. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get profileAppearance => 'المظهر';
+
+  @override
+  String get mascotStyleCuteClassic => 'كلاسيكي';
+
+  @override
+  String get mascotStyleCuteClassicFemale => 'كلاسيكي أنثوي';
+
+  @override
+  String get mascotStyleHeadspaceModern => 'أفرو عصري';
+
+  @override
+  String get mascotStyleHeadspacePonytail => 'ذيل حصان';
+
+  @override
+  String get mascotStyleGlowingSpark => 'شرارة ⚡';
 
   @override
   String get tagline => 'منصة الحوكمة الرقمية الذكية';

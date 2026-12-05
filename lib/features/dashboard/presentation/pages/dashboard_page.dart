@@ -16,7 +16,8 @@ import '../../../../core/utils/mascot_state.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/profile_action.dart';
 import '../../../../core/utils/localized_labels.dart';
-import '../../../../shared/widgets/mascot_view.dart';
+import '../../../../shared/providers/mascot_style_provider.dart';
+import 'package:ecowatt/widgets/mascot_view.dart' as ampy;
 import '../../../../shared/services/demo_data_service.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../shared/models/telemetry_reading.dart';
@@ -121,6 +122,20 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             weekReadings.isEmpty ? null : weekReadings.last;
         final mascotState =
             mascotStateForReading(latestWeekReading, averageWatts);
+        final mascotViewState = switch (mascotState) {
+          MascotState.normal => ampy.MascotState.normal,
+          MascotState.doingWell => ampy.MascotState.saving,
+          MascotState.usingTooMuch => ampy.MascotState.overuse,
+          MascotState.dead => ampy.MascotState.dead,
+          MascotState.reward => ampy.MascotState.reward,
+        };
+        final mascotSemanticLabel = switch (mascotState) {
+          MascotState.normal => l10n.mascotStateNormal,
+          MascotState.doingWell => l10n.mascotStateDoingWell,
+          MascotState.usingTooMuch => l10n.mascotStateUsingTooMuch,
+          MascotState.dead => l10n.mascotStateDead,
+          MascotState.reward => l10n.mascotStateReward,
+        };
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -129,8 +144,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               padding: const EdgeInsets.only(top: 52),
               child: SizedBox(
                 width: 180,
-                child: MascotView(
-                  state: mascotState,
+                child: ampy.MascotView(
+                  state: mascotViewState,
+                  style: ref.watch(mascotStyleProvider),
+                  semanticLabel: mascotSemanticLabel,
                   interactive: true,
                   showBubble: true,
                 ),
@@ -509,7 +526,6 @@ class _RecommendationTile extends StatelessWidget {
   Color _priorityColor() {
     switch (recommendation.priority) {
       case AppConstants.priorityHigh:
-      case 'high':
         return AppColors.error;
       case 'medium':
         return AppColors.amber;

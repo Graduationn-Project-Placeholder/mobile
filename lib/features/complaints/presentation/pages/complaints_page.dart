@@ -8,9 +8,9 @@ import '../../../../core/config/data_source.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
-import '../../../../core/utils/mascot_state.dart';
 import '../../../../core/widgets/profile_action.dart';
-import '../../../../shared/widgets/mascot_view.dart';
+import '../../../../shared/providers/mascot_style_provider.dart';
+import 'package:ecowatt/widgets/mascot_view.dart' as ampy;
 import '../../../../core/utils/localized_labels.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../shared/models/complaint.dart';
@@ -71,9 +71,12 @@ class _ComplaintsPageState extends ConsumerState<ComplaintsPage> {
               icon: Icons.report_problem_outlined,
               title: l10n.noComplaints,
               subtitle: l10n.noComplaintsYetSubtitle,
-              illustration: const SizedBox(
+              illustration: SizedBox(
                 width: 140,
-                child: MascotView(state: MascotState.normal),
+                child: ampy.MascotView(
+                  state: ampy.MascotState.normal,
+                  style: ref.watch(mascotStyleProvider),
+                ),
               ),
               action: ElevatedButton.icon(
                 onPressed: () => context.push('/complaints/submit'),

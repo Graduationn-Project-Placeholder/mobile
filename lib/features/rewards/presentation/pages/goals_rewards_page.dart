@@ -5,8 +5,8 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
 import '../../../../core/utils/localized_labels.dart';
-import '../../../../core/utils/mascot_state.dart';
-import '../../../../shared/widgets/mascot_view.dart';
+import '../../../../shared/providers/mascot_style_provider.dart';
+import 'package:ecowatt/widgets/mascot_view.dart' as ampy;
 import '../../../telemetry/presentation/providers/repository_providers.dart';
 
 class GoalsAndRewardsPage extends ConsumerStatefulWidget {
@@ -78,12 +78,13 @@ class _GoalsAndRewardsPageState extends ConsumerState<GoalsAndRewardsPage> {
                             children: [
                               SizedBox(
                                 width: 76,
-                                child: MascotView(
+                                child: ampy.MascotView(
                                   state: homeId != null &&
                                           _goalKwh! > 0 &&
                                           currentKwh <= _goalKwh!
-                                      ? MascotState.doingWell
-                                      : MascotState.normal,
+                                      ? ampy.MascotState.reward
+                                      : ampy.MascotState.normal,
+                                  style: ref.watch(mascotStyleProvider),
                                 ),
                               ),
                               const SizedBox(width: 12),

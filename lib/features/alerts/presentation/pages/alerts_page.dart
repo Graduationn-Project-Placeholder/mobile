@@ -9,8 +9,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/profile_action.dart';
-import '../../../../core/utils/mascot_state.dart';
-import '../../../../shared/widgets/mascot_view.dart';
+import '../../../../shared/providers/mascot_style_provider.dart';
+import 'package:ecowatt/widgets/mascot_view.dart' as ampy;
 import '../../../../shared/models/alert.dart';
 import '../../../../shared/services/demo_data_service.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -115,9 +115,12 @@ class _AlertsPageState extends ConsumerState<AlertsPage> {
               icon: Icons.notifications_none,
               title: l10n.noAlerts,
               subtitle: l10n.noAlertsSubtitle,
-              illustration: const SizedBox(
+              illustration: SizedBox(
                 width: 140,
-                child: MascotView(state: MascotState.doingWell),
+                child: ampy.MascotView(
+                  state: ampy.MascotState.saving,
+                  style: ref.watch(mascotStyleProvider),
+                ),
               ),
             )
           : ListView.separated(

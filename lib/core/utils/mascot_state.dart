@@ -5,7 +5,7 @@ const double mascotDoingWellThreshold = 0.85;
 const double mascotUsingTooMuchThreshold = 1.20;
 const Duration mascotReadingStaleAfter = Duration(minutes: 5);
 
-enum MascotState { normal, doingWell, usingTooMuch, dead }
+enum MascotState { normal, doingWell, usingTooMuch, dead, reward }
 
 MascotState mascotStateForReading(
   TelemetryReading? latestReading,
