@@ -1,5 +1,7 @@
 # Runs the same checks as CI, in containers, so nothing is installed on the laptop.
 #   docker compose -f docker-compose.test.yml run --rm sql
+#   docker compose -f docker-compose.test.yml run --rm deno
+#   docker compose -f docker-compose.test.yml run --rm replay
 services:
   db:
     image: postgres:15
@@ -26,3 +28,23 @@ services:
       - ./supabase:/work/supabase:ro
     working_dir: /work
     entrypoint: ["sh", "supabase/tests/run.sh"]
+
+  deno:
+    image: denoland/deno:2.1.4
+    volumes:
+      - ./supabase:/work/supabase
+      - deno-cache:/deno-dir
+    working_dir: /work
+    entrypoint: ["sh", "supabase/functions/test.sh"]
+
+  replay:
+    image: python:3.12-slim
+    volumes:
+      - ./ml_service:/work/ml_service:ro
+    working_dir: /work
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    entrypoint: ["python", "-m", "unittest", "discover", "-s", "ml_service", "-v"]
+
+volumes:
+  deno-cache:
