@@ -19,7 +19,7 @@ Users are Supabase `auth.users`. There is no separate profile table. The role (`
 | Table | Holds | Key columns |
 |---|---|---|
 | `readings` | One row per meter per 8 seconds, kept 60 days | `device_id`, `home_id`, `recorded_at` (unique per device), `active_power_w`, `max_power_w` (new), `voltage_v`, `power_factor`, `reactive_power_var` |
-| `device_live_status` | One row per meter: the latest reading and the appliances on now. The only table on Realtime | `device_id`, `last_recorded_at`, `active_power_w`, `voltage_v`, `power_factor`, `final_state` (appliances on now), `unknown_power_w` (new) |
+| `device_live_status` | One row per meter: the latest reading and the appliances on now. The only table on Realtime | `device_id`, `last_recorded_at`, `active_power_w`, `voltage_v`, `power_factor`, `final_state` (appliances on now), `unknown_power_w` (new), `level_w` (new: the detector's last stable power level) |
 | `hourly_summaries` | kWh per meter per hour, kept for good | `device_id`, `hour_start`, `energy_kwh` |
 | `flagged_readings` | Every failed check, with reason, value and limit | `group_no` (1-4), `reason_code`, `reason_detail`, `raw_payload`, `is_resolved` |
 | `device_rate_limits` | Upload count per meter per minute | `device_id`, `minute_start`, `request_count` |
@@ -143,9 +143,11 @@ Every table has row-level security switched on. Edge Functions and scheduled job
 | `audit_log` | No | No | Read |
 | `device_rate_limits` | No | No | No |
 
-Two direct-write gaps from migrations 001 and 003 are closed in 004:
+Four direct-write gaps from migrations 001 and 003 are closed in 004:
 - `devices_owner_all` let a user insert a device row with any key hash. Devices are now created only by the pairing function.
 - `reward_redemptions_self_all` let a user insert a redemption without spending points. Redemptions now go through `redeem_reward()`, which checks and records the points in one transaction.
+- Views run as their owner, past row-level security, and Postgres makes a single-table view writable. Any signed-in user could insert a home for someone else through `admin_homes_overview`. Clients now only read views.
+- The default grants gave every client `TRUNCATE`, which skips row-level security. It is revoked, with `TRIGGER` and `REFERENCES`.
 
 ## 4. Writes that happen in the database
 
@@ -153,7 +155,7 @@ Two direct-write gaps from migrations 001 and 003 are closed in 004:
 |---|---|---|
 | `guard_complaint_insert`, `handle_complaint_transition` | Complaint created or moved | Enforces submitted -> in progress -> fixed or rejected, nothing leaves fixed; writes the audit row and the user's notification; awards 50 points once on fixed (not for installation requests) |
 | `attach_complaint_context` | Complaint created | Attaches voltage readings and outage flags from that time |
-| `handle_area_alert_approval` | Alert approved | One notification per user in that area |
+| `handle_area_alert_approval` | Alert approved, or written as approved in one step | One notification per user in that area, approver and audit row recorded |
 | `save_calibrated_appliance_with_points` | Guided setup saved | Appliance and states in one transaction, setup points once, limit of 5 appliances per meter |
 | `award_tip_points` | User marks a tip as done | Points once per tip |
 | `recompute_user_gamification`, `check_user_badges` | Nightly and on new points | Streak, multiplier, level, badges; skips days flagged as fake saving |
@@ -169,7 +171,7 @@ Two direct-write gaps from migrations 001 and 003 are closed in 004:
 | `readings.max_power_w`; extra index on `(device_id, recorded_at)` dropped (the unique constraint already covers it) | 8-second rows; smaller table |
 | `appliance_events` added; `disaggregation_results`, `arbitrate_disaggregation` and `baseline_history` dropped | Step-change detection replaces the combination solver and its two layers |
 | `appliances` gain `on_threshold_w`, `min_on_s`, `min_off_s`; the 8-appliance and 4-state triggers become one 5-appliance check | Detection parameters from goruck/nilm; a simpler limit |
-| `device_live_status.final_state` holds the appliances on now; `unknown_power_w` added | The live screen shows named appliances and the unexplained remainder as "unknown" |
+| `device_live_status.final_state` holds the appliances on now; `unknown_power_w` and `level_w` added | The live screen shows named appliances and the unexplained remainder as "unknown"; the detector carries its last stable level from one upload to the next |
 | `appliance_energy_kwh`, `unattributed_share`, `capture_event_windows` read `appliance_events` | Tip rules 3 and 6 and the training copies keep working |
 | Retention 60 days; rollup integrates 8-second rows | Free tier |
 | `run_daily_checks()` and the new flag codes for Groups 2-4 | Nightly checks |
@@ -185,7 +187,7 @@ Two direct-write gaps from migrations 001 and 003 are closed in 004:
 
 | Data | Kept | Size estimate for one meter |
 |---|---|---|
-| `readings` | 60 days | About 650,000 rows, around 200 MB with indexes (to be measured by the SQL tests) |
+| `readings` | 60 days | About 650,000 rows per meter, about 175 MB with indexes (283 bytes a row, measured by SQL test DB-43) |
 | `hourly_summaries` | For good | About 8,800 rows a year |
 | `event_windows` | For good | About 30 rows per switch; a few MB a month |
 | `news_items` | 90 days | Small |

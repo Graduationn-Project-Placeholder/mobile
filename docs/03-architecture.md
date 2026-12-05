@@ -67,7 +67,7 @@ Cairo time decides day and month boundaries everywhere. pg_cron itself runs in U
 | Limit (Free tier) | One meter online all month | Notes |
 |---|---|---|
 | 500,000 Edge Function calls | 324,000 (one upload every 8 s) | Push, news and admin calls add a few thousand |
-| 500 MB database | About 200 MB for 60 days of 8-second rows | Estimate. The SQL test suite measures the real size of a row; the figure is updated then |
+| 500 MB database | About 175 MB for 60 days of 8-second rows from one meter | Measured by SQL test DB-43: about 283 bytes a row with its indexes |
 | 2 million Realtime messages | One message per upload per open app | The app subscribes only while a screen is open |
 | 50,000 monthly active users | A handful | |
 | Pauses after 7 days without activity | A running meter keeps the project in use | When no meter is running, someone opens the app or the dashboard at least once a week |

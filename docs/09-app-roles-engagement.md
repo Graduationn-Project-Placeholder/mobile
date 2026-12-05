@@ -79,7 +79,7 @@ Points go into a ledger and never go down. Every award has an idempotency key, s
 | A billing cycle under the monthly budget | 100 |
 | A badge | The badge's own points |
 
-Days flagged as fake saving, flat zero or offline earn no saving or streak points.
+Days flagged as fake saving, flat zero, offline or a power cut earn no saving or streak points. The cycle awards (the budget award, Goal Met and Baseline Ace) need readings on at least 80% of the cycle's days, so a meter that was unplugged or not yet installed cannot win them.
 
 - **Streak:** consecutive days under the daily goal. The multiplier is 1.0 + 0.1 per streak day, capped at 2.0.
 - **Badges:** First Steps (first appliance taught, 20), First Saving (first tip acted on, 30), Seven Days (7-day streak, 50), Goal Met (cycle under goal, 80), Tip Master (ten tips acted on, 100), Baseline Ace (a cycle 15% under the home's usual, 120).
