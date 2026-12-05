@@ -18,6 +18,7 @@ insert into public.appliances (id, device_id, name, kind) values
 create function pg_temp.live(p_at text, p_w numeric) returns jsonb language sql as $$
   select jsonb_build_object('last_recorded_at', p_at, 'active_power_w', p_w, 'reactive_power_var', 10,
                             'voltage_v', 229.5, 'power_factor', 0.95, 'unknown_power_w', 80, 'level_w', p_w,
+                            'level_var', 12.5, 'change_at', p_at,
                             'final_state', '{"Kettle": {"state": "ON", "power_w": 2000}}'::jsonb) $$;
 create function pg_temp.open_count(p_app uuid) returns bigint language sql as $$
   select count(*) from public.appliance_events where appliance_id = p_app and off_at is null $$;
@@ -32,6 +33,7 @@ select tests.ok('apply: live row has every field',
   (select home_id = '00000000-0000-0000-0000-0000000000b1' and last_recorded_at = '2026-12-01T10:00:08Z'
           and active_power_w = 2080 and level_w = 2080 and unknown_power_w = 80 and voltage_v = 229.5
           and power_factor = 0.95 and reactive_power_var = 10 and final_state -> 'Kettle' ->> 'state' = 'ON'
+          and level_var = 12.5 and change_at = '2026-12-01T10:00:08Z'
      from public.device_live_status where device_id = '00000000-0000-0000-0000-0000000000c1'));
 select tests.ok('apply: the event is open, on this meter and home',
   (select off_at is null and device_id = '00000000-0000-0000-0000-0000000000c1'

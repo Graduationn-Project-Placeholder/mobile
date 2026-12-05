@@ -132,10 +132,16 @@ create index if not exists appliance_events_home_time_idx
 -- ----------------------------------------------------------------------------
 alter table device_live_status add column if not exists unknown_power_w numeric not null default 0;
 alter table device_live_status add column if not exists level_w numeric;
+alter table device_live_status add column if not exists level_var numeric;
+alter table device_live_status add column if not exists change_at timestamptz;
 comment on column device_live_status.final_state is
   'Appliances on now, keyed by name: {"Kettle": {"appliance_id": "...", "state": "ON", "power_w": 2000, "on_at": "..."}}';
 comment on column device_live_status.level_w is
   'The step detector''s last stable power level, so the next upload carries on from it';
+comment on column device_live_status.level_var is
+  'Reactive power at that level, for telling apart two appliances with similar jumps';
+comment on column device_live_status.change_at is
+  'When the power started to move away from the level; a switch confirmed in the next upload keeps this time';
 
 -- ----------------------------------------------------------------------------
 -- 7. Hourly totals keep the peak and the number of rows, so the monthly report
@@ -2367,18 +2373,21 @@ begin
   where e.op = 'insert';
 
   insert into public.device_live_status (device_id, home_id, last_recorded_at, final_state, active_power_w,
-                                         reactive_power_var, voltage_v, power_factor, unknown_power_w, level_w, updated_at)
+                                         reactive_power_var, voltage_v, power_factor, unknown_power_w,
+                                         level_w, level_var, change_at, updated_at)
   values (p_device_id, v_home, (p_live ->> 'last_recorded_at')::timestamptz,
           coalesce(p_live -> 'final_state', '{}'::jsonb), (p_live ->> 'active_power_w')::numeric,
           (p_live ->> 'reactive_power_var')::numeric, (p_live ->> 'voltage_v')::numeric,
           (p_live ->> 'power_factor')::numeric, coalesce((p_live ->> 'unknown_power_w')::numeric, 0),
-          (p_live ->> 'level_w')::numeric, now())
+          (p_live ->> 'level_w')::numeric, (p_live ->> 'level_var')::numeric,
+          (p_live ->> 'change_at')::timestamptz, now())
   on conflict (device_id) do update
     set home_id = excluded.home_id, last_recorded_at = excluded.last_recorded_at,
         final_state = excluded.final_state, active_power_w = excluded.active_power_w,
         reactive_power_var = excluded.reactive_power_var, voltage_v = excluded.voltage_v,
         power_factor = excluded.power_factor, unknown_power_w = excluded.unknown_power_w,
-        level_w = excluded.level_w, updated_at = excluded.updated_at;
+        level_w = excluded.level_w, level_var = excluded.level_var, change_at = excluded.change_at,
+        updated_at = excluded.updated_at;
 end;
 $$;
 
