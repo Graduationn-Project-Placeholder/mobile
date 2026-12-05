@@ -1,0 +1,67 @@
+name: Bug report
+description: Something in the app, backend, firmware or docs does not work as described.
+title: "[Bug] "
+labels: ["type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste passwords, API keys, device tokens or the Supabase service-role key in an issue.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - hardware
+        - firmware
+        - backend
+        - app
+        - admin-web
+        - docs
+        - testing
+        - devops
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Role (app bugs)
+      options:
+        - not applicable
+        - user
+        - technician
+        - admin
+    validations:
+      required: false
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Device or browser, app build or commit, demo or live mode, firmware version.
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Serial monitor output, Edge Function logs, error text or screenshots.
+      render: text
+    validations:
+      required: false
