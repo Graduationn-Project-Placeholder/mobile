@@ -38,10 +38,10 @@ Native unit tests (g++ with AddressSanitizer and UBSan):
 docker run --rm -v "${PWD}:/src" -w /src/firmware/test gcc:14 make
 ```
 
-ESP32 compile with the same pinned versions as CI (the two volumes cache the core download):
+ESP32 compile with the same pinned versions as CI (the image has the curl and python3 the build needs; the two volumes cache the core download):
 
 ```powershell
-docker run --rm -v "${PWD}:/src" -v ecowatt-arduino-data:/root/.arduino15 -v ecowatt-arduino-libs:/root/Arduino buildpack-deps:bookworm-curl bash /src/firmware/scripts/arduino_compile.sh
+docker run --rm -v "${PWD}:/src" -v ecowatt-arduino-data:/root/.arduino15 -v ecowatt-arduino-libs:/root/Arduino python:3.12-bookworm bash /src/firmware/scripts/arduino_compile.sh
 ```
 
 CI runs both in `.github/workflows/firmware.yml` on every pull request that touches `firmware/`.
