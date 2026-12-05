@@ -16,6 +16,7 @@ One reading, or a batch of up to 60 in one request:
     {
       "recorded_at": "2026-10-12T18:42:00Z",
       "active_power_w": 700.1,
+      "max_power_w": 2140.0,
       "voltage_v": 228.5,
       "power_factor": 0.91,
       "reactive_power_var": 312.0
@@ -31,13 +32,21 @@ A bare object with the same fields is accepted as a batch of one.
 | Field | Required | Notes |
 |-------|----------|-------|
 | recorded_at | yes | ISO-8601. Older than 24 hours or more than 60 seconds in the future is flagged and rejected row by row. |
-| active_power_w | yes | Real power in watts. Must be between 0 and `homes.max_power_w`. |
+| active_power_w | yes | Real power in watts. Must be between 0 and `homes.max_power_w`. From the firmware it is the mean of the 1 Hz reads in the 8 s window. |
+| max_power_w | no | Largest 1 Hz power read in the 8 s window, in watts. Keeps short peaks that the mean hides. A server without the `readings.max_power_w` column ignores it. |
 | voltage_v | no | 180 to 260 V. Outside that is flagged. |
 | power_factor | no | 0 to 1. A value under 0.1 with more than 10 W is flagged. |
 | reactive_power_var | no | If absent the server derives it from power and power factor. |
 | device_token | n/a | Not in the body. It is the Bearer token in the Authorization header. |
 
 The firmware in `firmware/esp32_pzem_node/` sends `recorded_at` and `active_power_w` and whatever else the sensor has.
+
+### Cadence (8 s rows)
+
+- The ESP32 reads the PZEM once a second and sends one row per 8 s window, the REFIT sampling interval.
+- `recorded_at` is the window start in UTC, a multiple of 8 s. `active_power_w`, `voltage_v` and `power_factor` are means of the valid reads in the window; `max_power_w` is the largest read.
+- In steady state the device posts one row every 8 s (about 10,800 rows a day). After an outage it sends the backlog oldest first, up to 60 rows per request.
+- Energy for a row is `active_power_w` x 8 s.
 
 ## Ingestion security
 
