@@ -1,0 +1,28 @@
+# Runs the same checks as CI, in containers, so nothing is installed on the laptop.
+#   docker compose -f docker-compose.test.yml run --rm sql
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: postgres
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  sql:
+    image: postgres:15
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    volumes:
+      - ./supabase:/work/supabase:ro
+    working_dir: /work
+    entrypoint: ["sh", "supabase/tests/run.sh"]
