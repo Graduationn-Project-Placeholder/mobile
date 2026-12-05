@@ -58,7 +58,9 @@ class AuthRepository {
   }) async {
     if (!isConfigured) {
       final lower = email.trim().toLowerCase();
-      if (lower == AppConfig.demoAdminEmail && password == AppConfig.demoAdminPassword) {
+      if (AppConfig.hasDemoAdmin &&
+          lower == AppConfig.demoAdminEmail.trim().toLowerCase() &&
+          password == AppConfig.demoAdminPassword) {
         return UserProfile(
           id: 'demo-admin',
           email: email,

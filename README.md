@@ -12,7 +12,7 @@ University graduation project: IoT-based electricity monitoring, energy analytic
 | State / routing | Riverpod, go_router |
 | Auth & DB | Supabase Auth + PostgreSQL + RLS |
 | Charts | fl_chart |
-| IoT | ESP32 + current sensor (Wi-Fi) — contract documented |
+| IoT | ESP32 + PZEM-004T meter over Wi-Fi (see the telemetry contract) |
 | Localization | English + Arabic (ARB / gen-l10n) |
 
 ## Quick start (demo mode)
@@ -20,7 +20,6 @@ University graduation project: IoT-based electricity monitoring, energy analytic
 Demo mode runs **without** Supabase credentials and shows clearly labelled sample data.
 
 ```bash
-cd ecowatt_v8_app
 flutter pub get
 flutter run -d chrome          # or an Android emulator / device
 ```
@@ -30,7 +29,17 @@ flutter run -d chrome          # or an Android emulator / device
 | Role | Email | Password |
 |------|-------|----------|
 | Resident | any valid email | any password ≥ 8 chars with letter + number |
-| Administrator | `admin@ecowatt.demo` | `Admin123!` |
+| Administrator | chosen at launch, see below | chosen at launch, see below |
+
+The demo admin login is not stored in the code. Pick an email and password when you launch, and use them on the login screen:
+
+```bash
+flutter run -d chrome \
+  --dart-define=DEMO_ADMIN_EMAIL=you@example.com \
+  --dart-define=DEMO_ADMIN_PASSWORD=choose-one
+```
+
+Without both values there is no demo admin login.
 
 A yellow **Demonstration mode** banner is always visible when sample data is used. Never treat demo readings as live telemetry.
 
@@ -107,7 +116,7 @@ Each recommendation includes title, reason, practical action, priority, metric c
 
 See `docs/IOT_TELEMETRY_CONTRACT.md`.
 
-Current (A) alone does not yield accurate real power or kWh. Voltage measurement (or a documented assumption), power factor, sampling rate, and accumulation method must be stated. Demo data labels calculated values explicitly.
+The PZEM-004T measures voltage, current, real power and power factor, so energy is integrated from measured power. Demo data labels calculated values explicitly.
 
 ## Testing
 

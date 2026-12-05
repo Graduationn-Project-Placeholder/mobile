@@ -78,7 +78,23 @@ class AppConfig {
     'pdf',
   ];
 
-  /// Well-known demo admin identity (only accepted when [isDemoMode] auth path runs).
-  static const String demoAdminEmail = 'admin@ecowatt.demo';
-  static const String demoAdminPassword = 'Admin123!';
+  /// Optional demo admin login, only accepted when the [isDemoMode] auth path
+  /// runs. Supplied at launch, never committed:
+  /// ```
+  /// flutter run \
+  ///   --dart-define=DEMO_ADMIN_EMAIL=... \
+  ///   --dart-define=DEMO_ADMIN_PASSWORD=...
+  /// ```
+  /// Without both values there is no demo admin login.
+  static const String demoAdminEmail = String.fromEnvironment(
+    'DEMO_ADMIN_EMAIL',
+    defaultValue: '',
+  );
+  static const String demoAdminPassword = String.fromEnvironment(
+    'DEMO_ADMIN_PASSWORD',
+    defaultValue: '',
+  );
+
+  static bool get hasDemoAdmin =>
+      demoAdminEmail.isNotEmpty && demoAdminPassword.isNotEmpty;
 }
