@@ -196,14 +196,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                     color: AppColors.amber,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  l10n.demoLoginHelp(
-                                    AppConfig.demoAdminEmail,
-                                    AppConfig.demoAdminPassword,
+                                if (AppConfig.hasDemoAdmin) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l10n.demoLoginHelp(
+                                      AppConfig.demoAdminEmail,
+                                      AppConfig.demoAdminPassword,
+                                    ),
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall,
                                   ),
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
+                                ],
                               ],
                             ),
                           ),

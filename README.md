@@ -30,7 +30,17 @@ flutter run -d chrome          # or an Android emulator / device
 | Role | Email | Password |
 |------|-------|----------|
 | Resident | any valid email | any password ≥ 8 chars with letter + number |
-| Administrator | `admin@ecowatt.demo` | `Admin123!` |
+| Administrator | chosen at launch, see below | chosen at launch, see below |
+
+The demo admin login is not stored in the code. Pick an email and password when you launch, and use them on the login screen:
+
+```bash
+flutter run -d chrome \
+  --dart-define=DEMO_ADMIN_EMAIL=you@example.com \
+  --dart-define=DEMO_ADMIN_PASSWORD=choose-one
+```
+
+Without both values there is no demo admin login.
 
 A yellow **Demonstration mode** banner is always visible when sample data is used. Never treat demo readings as live telemetry.
 
