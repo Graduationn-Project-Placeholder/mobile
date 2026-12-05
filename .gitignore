@@ -45,6 +45,9 @@ app.*.map.json
 # Flutter generated platform scaffolding
 **/ephemeral/
 
+# Localization code, regenerated from the ARB files by flutter pub get / flutter gen-l10n
+lib/l10n/app_localizations*.dart
+
 node_modules/
 .env
 .env.*
